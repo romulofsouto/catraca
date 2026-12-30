@@ -1,5 +1,6 @@
-import { connect, createServer } from "node:net";
 import { capture, checkDocker, CommandError, main, run } from "./lib/docker.mjs";
+import { isPortInUse } from "./lib/ports.mjs";
+import { loadWorktreeEnv } from "./lib/worktree.mjs";
 
 const START_LIMIT_MS = 120_000;
 const LOG_LINES = "30";
@@ -13,40 +14,12 @@ function readPort() {
   return port;
 }
 
-function answers(port, host) {
-  return new Promise((resolve) => {
-    const socket = connect({ port, host, timeout: 1_000 });
-    const finish = (value) => {
-      socket.destroy();
-      resolve(value);
-    };
-    socket.on("connect", () => finish(true));
-    socket.on("timeout", () => finish(false));
-    socket.on("error", () => finish(false));
-  });
-}
-
-function canListen(port) {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.on("error", (error) => {
-      if (error.code === "EADDRINUSE") resolve(false);
-      // Portas abaixo de 1024 podem exigir permissão que o Docker tem e este processo não.
-      else if (error.code === "EACCES") resolve(true);
-      else reject(error);
-    });
-    server.listen(port, "127.0.0.1", () => server.close(() => resolve(true)));
-  });
-}
-
 async function checkPort(port) {
   // Se o próprio produto já está nesta porta, subir de novo é permitido.
   const published = capture("docker", ["compose", "port", "app", "3000"]).stdout.trim();
   if (published.endsWith(`:${port}`)) return;
 
-  const inUse =
-    (await answers(port, "127.0.0.1")) || (await answers(port, "::1")) || !(await canListen(port));
-  if (inUse) {
+  if (await isPortInUse(port)) {
     throw new CommandError(
       `A porta ${port} já está em uso por outro programa. ` +
         "Libere a porta ou escolha outra, por exemplo: CATRACA_PORT=3100 npm run up",
@@ -85,6 +58,7 @@ async function waitUntilReady(port) {
 }
 
 main(async () => {
+  await loadWorktreeEnv();
   const port = readPort();
   checkDocker();
   await checkPort(port);

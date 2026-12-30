@@ -1,6 +1,8 @@
 import { capture, checkDocker, CommandError, main, run } from "./lib/docker.mjs";
+import { loadWorktreeEnv } from "./lib/worktree.mjs";
 
 main(async () => {
+  await loadWorktreeEnv();
   checkDocker();
   const app = capture("docker", ["compose", "ps", "--format", "{{.State}}", "app"]);
   if (app.stdout.trim() !== "running") {
