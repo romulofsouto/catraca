@@ -1,0 +1,210 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { AccountId } from "@/src/domain/account/account-id.vo";
+import { Event } from "@/src/domain/event/event.entity";
+import {
+  EventNotAvailableError,
+  EventNotFoundError,
+  InvalidEventError,
+} from "@/src/domain/event/errors";
+import { InMemoryUnitOfWork } from "@/src/infra/persistence/in-memory-unit-of-work";
+import { EventInMemoryQueries } from "@/src/infra/queries/event/event.in-memory-queries";
+import { EventInMemoryRepository } from "@/src/infra/repository/event/event.in-memory-repository";
+import { newEventDetails } from "@/tests/fixtures/events";
+import { CreateEventUseCase } from "./create-event.usecase";
+import { EditEventUseCase } from "./edit-event.usecase";
+import { GetEventOnSaleUseCase } from "./get-event-on-sale.usecase";
+import { GetManagedEventUseCase } from "./get-managed-event.usecase";
+import { ListEventsOnSaleUseCase } from "./list-events-on-sale.usecase";
+import { ListOwnedEventsUseCase } from "./list-owned-events.usecase";
+import { PublishEventUseCase } from "./publish-event.usecase";
+
+const A = AccountId.generate().value;
+const B = AccountId.generate().value;
+const INVALID = {
+  name: " ",
+  startsAt: new Date(Number.NaN),
+  location: "",
+  capacity: 0,
+  priceCents: Number.NaN,
+};
+
+let events: EventInMemoryRepository;
+let create: CreateEventUseCase;
+let edit: EditEventUseCase;
+let publish: PublishEventUseCase;
+let listOwned: ListOwnedEventsUseCase;
+let getManaged: GetManagedEventUseCase;
+let listOnSale: ListEventsOnSaleUseCase;
+let getOnSale: GetEventOnSaleUseCase;
+
+beforeEach(() => {
+  events = new EventInMemoryRepository();
+  const unitOfWork = new InMemoryUnitOfWork();
+  const queries = new EventInMemoryQueries(events);
+  create = new CreateEventUseCase(events);
+  edit = new EditEventUseCase(unitOfWork, events);
+  publish = new PublishEventUseCase(unitOfWork, events);
+  listOwned = new ListOwnedEventsUseCase(queries);
+  getManaged = new GetManagedEventUseCase(queries);
+  listOnSale = new ListEventsOnSaleUseCase(queries);
+  getOnSale = new GetEventOnSaleUseCase(queries);
+});
+
+async function invalidCodes(attempt: Promise<unknown>): Promise<string[]> {
+  const error = await attempt.catch((thrown: unknown) => thrown);
+  expect(error).toBeInstanceOf(InvalidEventError);
+  return (error as InvalidEventError).errors.map(({ code }) => code);
+}
+
+const ALL_INVALID = [
+  "INVALID_EVENT_NAME",
+  "EVENT_START_NOT_IN_FUTURE",
+  "INVALID_EVENT_LOCATION",
+  "INVALID_EVENT_CAPACITY",
+  "INVALID_EVENT_PRICE",
+];
+
+describe("criar", () => {
+  it("grava um rascunho do ator", async () => {
+    const details = newEventDetails();
+    const { eventId } = await create.execute({ actorId: A, ...details });
+
+    expect(events.items.get(eventId)).toMatchObject({ ...details, ownerId: A, status: "draft" });
+  });
+
+  it("criar reune todos os campos invalidos", async () => {
+    expect(await invalidCodes(create.execute({ actorId: A, ...INVALID }))).toEqual(ALL_INVALID);
+    expect(events.items.size).toBe(0);
+  });
+});
+
+describe("editar", () => {
+  it("grava os novos dados e devolve os valores gravados", async () => {
+    const { eventId } = await create.execute({ actorId: A, ...newEventDetails() });
+    const changes = { ...newEventDetails(), capacity: 5, priceCents: 15_000 };
+
+    const output = await edit.execute({
+      actorId: A,
+      eventId,
+      ...changes,
+      name: `  ${changes.name} `,
+    });
+    expect(output).toEqual(changes);
+    expect(events.items.get(eventId)).toMatchObject({ ...changes, status: "draft" });
+  });
+
+  it("recusa reune todos os campos invalidos e nao altera o evento", async () => {
+    const details = newEventDetails();
+    const { eventId } = await create.execute({ actorId: A, ...details });
+
+    expect(await invalidCodes(edit.execute({ actorId: A, eventId, ...INVALID }))).toEqual(
+      ALL_INVALID,
+    );
+    expect(events.items.get(eventId)).toMatchObject(details);
+  });
+});
+
+describe("publicar", () => {
+  it("coloca o evento a venda, e publicar de novo nao muda nada", async () => {
+    const { eventId } = await create.execute({ actorId: A, ...newEventDetails() });
+    await publish.execute({ actorId: A, eventId });
+    await publish.execute({ actorId: A, eventId });
+    expect(events.items.get(eventId)?.status).toBe("published");
+  });
+});
+
+describe("eventos de outro organizador", () => {
+  it("editar evento de outro organizador responde como inexistente", async () => {
+    const details = newEventDetails();
+    const { eventId } = await create.execute({ actorId: A, ...details });
+    const never = "00000000-0000-4000-8000-000000000000";
+
+    for (const target of [
+      { actorId: B, eventId },
+      { actorId: A, eventId: never },
+      { actorId: A, eventId: "abc" },
+    ]) {
+      for (const attempt of [
+        edit.execute({ ...target, ...newEventDetails() }),
+        edit.execute({ ...target, ...INVALID }),
+        publish.execute(target),
+        getManaged.execute(target),
+      ]) {
+        await expect(attempt).rejects.toThrow(EventNotFoundError);
+      }
+    }
+    expect(events.items.get(eventId)).toMatchObject({ ...details, status: "draft" });
+  });
+
+  it("cada organizador lista e abre somente os seus", async () => {
+    const details = newEventDetails();
+    const { eventId } = await create.execute({ actorId: A, ...details });
+
+    await expect(listOwned.execute({ actorId: B })).resolves.toEqual([]);
+    await expect(listOwned.execute({ actorId: A })).resolves.toEqual([
+      { id: eventId, name: details.name, startsAt: details.startsAt, status: "draft" },
+    ]);
+    await expect(getManaged.execute({ actorId: A, eventId })).resolves.toEqual({
+      id: eventId,
+      ...details,
+      status: "draft",
+    });
+  });
+});
+
+describe("vitrine", () => {
+  it("fica vazia sem eventos publicados", async () => {
+    await create.execute({ actorId: A, ...newEventDetails() });
+    await expect(listOnSale.execute()).resolves.toEqual([]);
+  });
+
+  it("mostra somente publicados, por inicio", async () => {
+    const later = { ...newEventDetails(), startsAt: new Date("2031-01-01T00:00:00Z") };
+    const sooner = newEventDetails();
+    for (const details of [later, sooner]) {
+      const { eventId } = await create.execute({ actorId: A, ...details });
+      await publish.execute({ actorId: A, eventId });
+    }
+    const listed = await listOnSale.execute();
+    expect(listed.map(({ name }) => name)).toEqual([sooner.name, later.name]);
+  });
+
+  it("abre um publicado, sem expor lotacao nem dono, e recusa os demais", async () => {
+    const { name, startsAt, location, priceCents, ...rest } = newEventDetails();
+    const { eventId } = await create.execute({
+      actorId: A,
+      name,
+      startsAt,
+      location,
+      priceCents,
+      ...rest,
+    });
+    for (const id of [eventId, "00000000-0000-4000-8000-000000000000", "abc"]) {
+      await expect(getOnSale.execute({ eventId: id })).rejects.toThrow(EventNotAvailableError);
+    }
+
+    await publish.execute({ actorId: A, eventId });
+    await expect(getOnSale.execute({ eventId })).resolves.toEqual({
+      id: eventId,
+      name,
+      startsAt,
+      location,
+      priceCents,
+    });
+  });
+
+  it("nao mostra um evento cancelado", async () => {
+    const cancelled = Event.restore({
+      ...newEventDetails(),
+      id: "00000000-0000-4000-8000-000000000001",
+      ownerId: A,
+      status: "cancelled",
+      createdAt: new Date(),
+    });
+    await events.save(cancelled);
+    await expect(listOnSale.execute()).resolves.toEqual([]);
+    await expect(getOnSale.execute({ eventId: cancelled.id })).rejects.toThrow(
+      EventNotAvailableError,
+    );
+  });
+});

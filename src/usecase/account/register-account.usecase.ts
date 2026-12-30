@@ -1,4 +1,3 @@
-import { DomainError } from "@/src/domain/_shared/errors";
 import { AccountName } from "@/src/domain/account/account-name.vo";
 import { Account } from "@/src/domain/account/account.entity";
 import type { AccountRepository } from "@/src/domain/account/account.repository";
@@ -11,6 +10,7 @@ import type { PasswordHasher } from "@/src/domain/account/password-hasher.gatewa
 import { PlainPassword } from "@/src/domain/account/plain-password.vo";
 import { Session } from "@/src/domain/session/session.entity";
 import type { SessionRepository } from "@/src/domain/session/session.repository";
+import { errorCollector } from "@/src/usecase/_shared/collect-errors";
 import type { RegisterAccountInput, RegisterAccountOutput } from "./register-account.dto";
 
 export class RegisterAccountUseCase {
@@ -36,16 +36,7 @@ export class RegisterAccountUseCase {
   }
 
   private parse(input: RegisterAccountInput) {
-    const errors: DomainError[] = [];
-    const collect = <T>(create: () => T): T | undefined => {
-      try {
-        return create();
-      } catch (error) {
-        if (!(error instanceof DomainError)) throw error;
-        errors.push(error);
-      }
-    };
-
+    const { errors, collect } = errorCollector();
     const name = collect(() => AccountName.create(input.name));
     const email = collect(() => Email.create(input.email));
     const password = collect(() => PlainPassword.create(input.password));
