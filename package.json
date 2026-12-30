@@ -9,7 +9,10 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "build:cli": "esbuild src/cli/prepare.ts src/cli/seed.ts --bundle --platform=node --target=node24 --format=cjs --external:pg-native --outdir=dist",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "up": "node scripts/up.mjs",
+    "down": "node scripts/down.mjs",
+    "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
