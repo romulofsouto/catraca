@@ -1,0 +1,38 @@
+# Produto. Suba com `npm run up` e derrube com `npm run down`.
+# Os limites de memória somam 768 MB; o PRD permite até 1 GB.
+name: catraca
+
+services:
+  app:
+    build: .
+    init: true
+    environment:
+      DATABASE_URL: postgresql://catraca:catraca@db:5432/catraca
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-parceiro-local}
+    ports:
+      - "127.0.0.1:${CATRACA_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: durante a primeira inicialização o PostgreSQL responde só pelo soquete local.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catraca", "-d", "catraca"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+      start_interval: 1s
+    mem_limit: 256m
+
+volumes:
+  db-data:

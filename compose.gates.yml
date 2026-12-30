@@ -1,0 +1,54 @@
+# Testes. Quem sobe e remove esta pilha é scripts/test.mjs (`npm test`).
+name: catraca-gates
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca_e2e
+    # Dados em memória e porta livre qualquer: nada se mistura com o produto.
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1::5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catraca", "-d", "catraca_e2e"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+      start_interval: 1s
+    mem_limit: 512m
+
+  app:
+    build: .
+    init: true
+    environment:
+      DATABASE_URL: postgresql://catraca:catraca@db:5432/catraca_e2e
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+
+  e2e:
+    # A versão vem de package.json e precisa ser igual à de @playwright/test.
+    image: mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
+    profiles: [e2e]
+    init: true
+    ipc: host
+    # Mesma rede do contêiner da aplicação: o navegador usa http://localhost, como no produto.
+    network_mode: service:app
+    user: ${HOST_USER}
+    working_dir: /work
+    volumes:
+      - .:/work
+    environment:
+      HOME: /tmp
+      E2E_BASE_URL: http://localhost:3000
+    command: ["node", "node_modules/@playwright/test/cli.js", "test"]
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 1536m
