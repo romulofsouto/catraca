@@ -1,10 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
 *{box-sizing:border-box}
 body{margin:0;background:var(--fundo);color:var(--tinta);font:400 16px/24px var(--font-texto);-webkit-text-size-adjust:100%}
-h1,h2,h3,p{margin:0}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 .ct{container-type:inline-size;background:var(--fundo);color:var(--tinta);min-height:100%}
 a{color:var(--primaria);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--primaria);outline-offset:2px}
+input::-webkit-calendar-picker-indicator:focus-visible{outline:3px solid var(--primaria)}
+[data-theme="dark"]{color-scheme:dark}
 .topo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));background:var(--noite);color:var(--sobre-noite)}
 .topo a{color:var(--sobre-noite);display:inline-flex;align-items:center;min-height:var(--alvo-toque);text-decoration:none;font-weight:700;font-size:14px}
 .topo a:focus-visible,.topo button:focus-visible{outline-color:var(--destaque)}
@@ -17,7 +19,9 @@ a{color:var(--primaria);text-underline-offset:3px}
 .cab{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .grade{display:grid;gap:var(--espaco-4);grid-template-columns:minmax(0,1fr)}
 .cartao{background:var(--superficie);border-radius:var(--raio-g);box-shadow:var(--sombra-cartao);padding:var(--espaco-4);display:grid;gap:var(--espaco-4);align-content:start}
+a.cartao{color:var(--tinta);text-decoration:none}
 .pilha{display:grid;gap:var(--espaco-4);align-content:start}
+.pilha.junta{gap:var(--espaco-2)}
 .suave{color:var(--tinta-suave)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--alvo-toque);padding:0 20px;border-radius:var(--raio-m);border:2px solid transparent;font:700 16px/1 var(--font-texto);cursor:pointer;background:var(--primaria);color:var(--sobre-primaria);text-decoration:none;touch-action:manipulation}
 a.btn{color:var(--sobre-primaria)}

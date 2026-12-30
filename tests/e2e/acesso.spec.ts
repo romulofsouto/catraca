@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { ORGANIZER_A, ORGANIZER_B, PARTICIPANT } from "../fixtures/accounts";
-import { fillLogin, logIn } from "./support";
+import { expectFits, fillLogin, logIn } from "./support";
 
 const ORGANIZER_DATA = [ORGANIZER_A, ORGANIZER_B].flatMap(({ name, email }) => [name, email]);
 
@@ -83,25 +83,6 @@ test.describe("volta à página que exigiu login", () => {
 });
 
 test.describe("aparência", () => {
-  async function expectFits(page: Page, path: string) {
-    for (const width of [320, 1280]) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto(path);
-      const { scroll, client } = await page.evaluate(() => ({
-        scroll: document.documentElement.scrollWidth,
-        client: document.documentElement.clientWidth,
-      }));
-      expect(scroll, `${path} em ${width}px`).toBeLessThanOrEqual(client);
-
-      for (const control of await page.locator("a, button, input:not([type=hidden])").all()) {
-        const box = await control.boundingBox();
-        expect(box).not.toBeNull();
-        expect(box!.x).toBeGreaterThanOrEqual(0);
-        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-      }
-    }
-  }
-
   test("as páginas públicas cabem em 320px e 1280px", async ({ page }) => {
     for (const path of ["/", "/entrar", "/criar-conta"]) await expectFits(page, path);
   });
