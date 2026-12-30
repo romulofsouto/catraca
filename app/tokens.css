@@ -1,0 +1,87 @@
+/* Catraca — generated from tokens.json */
+:root, [data-theme="light"] {
+  --fundo: #f3f4f0;
+  --superficie: #ffffff;
+  --superficie-2: #e9ebe5;
+  --tinta: #15181d;
+  --tinta-suave: #4c535e;
+  --borda: #d5d9d1;
+  --borda-forte: #6f766e;
+  --primaria: #1f3fd1;
+  --primaria-forte: #17309f;
+  --sobre-primaria: #ffffff;
+  --destaque: #ffc83d;
+  --sobre-destaque: #15181d;
+  --noite: #15181d;
+  --sobre-noite: #ffffff;
+  --sucesso: #00665a;
+  --sucesso-fundo: #d8f1ea;
+  --atencao: #754a00;
+  --atencao-fundo: #ffedbd;
+  --perigo: #b3261e;
+  --perigo-fundo: #fce3e0;
+  --sobre-perigo: #ffffff;
+  --neutro: #454c56;
+  --neutro-fundo: #e4e7e0;
+  --estorno: #6b2d8f;
+  --estorno-fundo: #f0e2f8;
+  --sombra-cartao: 0 1px 2px rgba(21,24,29,0.08), 0 4px 16px rgba(21,24,29,0.06);
+  --sombra-dialogo: 0 16px 48px rgba(21,24,29,0.28);
+}
+[data-theme="dark"] {
+  --fundo: #101216;
+  --superficie: #1a1d23;
+  --superficie-2: #242830;
+  --tinta: #f2f3ef;
+  --tinta-suave: #b4bac4;
+  --borda: #333944;
+  --borda-forte: #7c8494;
+  --primaria: #8ea2ff;
+  --primaria-forte: #b0bdff;
+  --sobre-primaria: #0b1030;
+  --destaque: #ffc83d;
+  --sobre-destaque: #15181d;
+  --noite: #050608;
+  --sobre-noite: #f2f3ef;
+  --sucesso: #5fd6c0;
+  --sucesso-fundo: #0e332d;
+  --atencao: #ffcc55;
+  --atencao-fundo: #3a2c08;
+  --perigo: #ff9f95;
+  --perigo-fundo: #421814;
+  --sobre-perigo: #2a0a07;
+  --neutro: #c3c9d2;
+  --neutro-fundo: #2c313b;
+  --estorno: #d9aef2;
+  --estorno-fundo: #33203f;
+  --sombra-cartao: 0 1px 2px rgba(0,0,0,0.5);
+  --sombra-dialogo: 0 16px 48px rgba(0,0,0,0.7);
+}
+:root {
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+  --espaco-8: 64px;
+  --raio-p: 6px;
+  --raio-m: 10px;
+  --raio-g: 16px;
+  --raio-total: 999px;
+  --alvo-toque: 48px;
+  --largura-pagina: 1120px;
+  --largura-form: 440px;
+  --font-titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-codigo: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+}
+.display { font-family: var(--font-titulo); font-size: 40px; line-height: 44px; font-weight: 800; }
+.titulo-1 { font-family: var(--font-titulo); font-size: 28px; line-height: 34px; font-weight: 800; }
+.titulo-2 { font-family: var(--font-titulo); font-size: 20px; line-height: 26px; font-weight: 700; }
+.numero { font-family: var(--font-titulo); font-size: 32px; line-height: 36px; font-weight: 800; }
+.corpo { font-family: var(--font-texto); font-size: 16px; line-height: 24px; font-weight: 400; }
+.corpo-pequeno { font-family: var(--font-texto); font-size: 14px; line-height: 20px; font-weight: 400; }
+.rotulo { font-family: var(--font-texto); font-size: 14px; line-height: 20px; font-weight: 700; }
+.codigo-ingresso { font-family: var(--font-codigo); font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: 0.12em; }
