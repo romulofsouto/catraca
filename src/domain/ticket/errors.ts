@@ -1,4 +1,4 @@
-import { ConflictError, DomainError } from "@/src/domain/_shared/errors";
+import { ConflictError, DomainError, NotFoundError } from "@/src/domain/_shared/errors";
 
 // As mensagens não repetem o valor recebido: erros podem ir para o log.
 
@@ -36,5 +36,14 @@ export class SoldOutError extends ConflictError {
 
   constructor() {
     super("Event is sold out");
+  }
+}
+
+export class TicketNotFoundError extends NotFoundError {
+  readonly code = "TICKET_NOT_FOUND";
+  readonly status = 404;
+
+  constructor() {
+    super("Ticket not found");
   }
 }
