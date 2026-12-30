@@ -23,9 +23,20 @@ Se a porta 3000 estiver em uso, escolha outra: `CATRACA_PORT=3100 npm run up`.
 
 | O quê | Endereço |
 | --- | --- |
-| Produto | http://localhost:3000 |
+| Produto (`$WEB`) | http://localhost:3000 |
+| API de parceiros (`$API`) | http://localhost:3000 |
 
-A API de parceiros ainda não existe.
+A API usa o mesmo endereço do produto. Toda rota exige o cabeçalho `X-Api-Key`, com a chave de parceiro da próxima seção:
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /api/partner/events` | Lista os eventos à venda |
+| `POST /api/partner/events/{eventId}/purchases` | Compra um ingresso |
+| `GET /api/partner/tickets/{ticketId}` | Consulta um ingresso |
+
+```bash
+curl -s -H "X-Api-Key: catraca-parceiro-local" http://localhost:3000/api/partner/events
+```
 
 ## Credenciais
 
@@ -48,8 +59,9 @@ Chave de parceiro: `catraca-parceiro-local`.
 | F01, plataforma, contas e acesso: spec, plano, contrato e relatórios | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
 | F02, gestão de eventos e vitrine: spec, plano, contrato e relatório | [docs/F02-event-management-and-showcase/](docs/F02-event-management-and-showcase/) |
 | F03, compra de ingressos e gateway de pagamento: spec, plano, contrato e relatórios | [docs/F03-ticket-purchase-and-payment-gateway/](docs/F03-ticket-purchase-and-payment-gateway/) |
-| F04, meus ingressos: spec, plano e contrato | [docs/F04-my-tickets/](docs/F04-my-tickets/) |
-| F05, API de parceiros: spec, plano e contrato | [docs/F05-partner-api/](docs/F05-partner-api/) |
+| F04, meus ingressos: spec, plano, contrato e relatórios | [docs/F04-my-tickets/](docs/F04-my-tickets/) |
+| F05, API de parceiros: spec, plano, contrato e relatório | [docs/F05-partner-api/](docs/F05-partner-api/) |
+| PRs da wave paralela (F04 e F05) | [#6, meus ingressos](https://github.com/romulofsouto/catraca/pull/6) e [#5, API de parceiros](https://github.com/romulofsouto/catraca/pull/5) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
 | Design system: tokens, componentes, textos e telas de referência | [design-system/](design-system/README.md) |

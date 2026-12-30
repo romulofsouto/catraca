@@ -402,7 +402,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **AMB-01** Em um clone limpo, um único comando sobe o produto, com a seed carregada, sem nenhum outro passo. _(2026-12-30: clone limpo, `npm run up` com código 0 e porta 3000 respondendo 200, CLI-LIFECYCLE-01)_
 - [x] **AMB-02** Depois de derrubar, subir de novo funciona sem erro, inclusive na seed. _(2026-12-30: `npm run up` após `npm run down`, contas da seed entram, CLI-LIFECYCLE-04)_
 - [x] **AMB-03** O comando de derrubar encerra tudo: nenhuma porta do produto responde e nenhum container do projeto continua rodando. _(2026-12-30: porta 3000 recusa conexão e nenhum container do projeto roda, CLI-LIFECYCLE-03)_
-- [ ] **AMB-04** O comando de gates passa na `main` e roda testes automatizados.
+- [x] **AMB-04** O comando de gates passa na `main` e roda testes automatizados. _(2026-12-30: `npm run gates` na `main`, commit `154eefd`: 215 testes de unidade, 65 de integração e 75 de navegador)_
 - [x] **AMB-05** O produto sobe e vende no modo simulado, sem nenhuma chave de pagamento. _(2026-12-30: clone limpo, sem `.env` nem chave de pagamento, com compras confirmadas, WRK-SETTLEMENT-01 da F03)_
 - [x] **AMB-06** O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o `CLAUDE.md` aponta para ele. _(2026-12-30: comandos, regras e mapa conferidos, `CLAUDE.md` aponta para `AGENTS.md`, CLI-INSTRUCTIONS-01)_
 - [x] **AMB-07** A seed cria dois organizadores e um participante e pode rodar de novo sem erro. _(2026-12-30: seed rodada duas vezes, 2 organizadores e 1 participante no banco, CLI-SEED-01)_
@@ -410,13 +410,13 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 ### 2. Produto
 
-- [ ] **PRO-01** Rascunho fica fora da vitrine e da listagem da API; publicado aparece (R02).
+- [x] **PRO-01** Rascunho fica fora da vitrine e da listagem da API; publicado aparece (R02). _(2026-12-30: rascunho ausente da vitrine e da API, e presente nas duas depois de publicado, API-SHOWCASE-01 da F02 e E2E-PUBLISH-01 da F02 e da F05)_
 - [x] **PRO-02** Data de início no passado é rejeitada, ao criar e ao editar (R01). _(2026-12-30: criação e edição com a data de ontem recusadas, sem gravar, UI-CREATE-02 e UI-EDIT-03)_
 - [x] **PRO-03** Reduzir a lotação abaixo das vagas ocupadas é rejeitado, e aumentar é aceito (R03). _(2026-12-30: com 3 vagas ocupadas, lotação 2 recusada, 3 e 10 aceitas, UI-CAPACITY-01 a 03)_
-- [ ] **PRO-04** A compra pela vitrine nasce pendente, fica confirmada em até 5 segundos com o cartão final 0001 e aparece em "Meus ingressos" com evento, status e código (R06, R08, R09).
+- [x] **PRO-04** A compra pela vitrine nasce pendente, fica confirmada em até 5 segundos com o cartão final 0001 e aparece em "Meus ingressos" com evento, status e código (R06, R08, R09). _(2026-12-30: cartão 0001 pendente em "Meus ingressos" com evento e código, e confirmado ao recarregar em 5 s, E2E-PURCHASE-01 e 02 da F04)_
 - [x] **PRO-05** Compra pendente ocupa vaga até a resposta do gateway, e a recusa libera a vaga (R05, R06, R08). _(2026-12-30: com lotação 1, evento esgotado aos 29 s com o cartão 0004 pendente e à venda de novo após a recusa, E2E-RELEASE-01 e 02)_
-- [ ] **PRO-06** Sem vaga, a vitrine exibe `Ingressos esgotados` e a API responde `409` com `sold_out` (R07).
-- [ ] **PRO-07** Em duas rodadas, cada uma em evento novo com lotação 5, 30 compras simultâneas resultam em exatamente 5 respostas `202` e 25 `409` (R07).
+- [x] **PRO-06** Sem vaga, a vitrine exibe `Ingressos esgotados` e a API responde `409` com `sold_out` (R07). _(2026-12-30: última vaga vendida pela API: selo na vitrine e `409` com `sold_out`, E2E-INVENTORY-01 da F05)_
+- [x] **PRO-07** Em duas rodadas, cada uma em evento novo com lotação 5, 30 compras simultâneas resultam em exatamente 5 respostas `202` e 25 `409` (R07). _(2026-12-30: 2 rodadas de 30 compras pela API, cada uma com 5 `202` e 25 `409`, API-CAPACITY-01 da F05)_
 - [ ] **PRO-08** A receita usa o preço vigente em cada compra (R03, R12).
 - [ ] **PRO-09** O check-in exibe a mensagem exata de cada situação, na ordem da lista (R10).
 - [ ] **PRO-10** O evento cancelado sai da vitrine e da API, recusa compras pela API (`404` com `event_not_available`) e não pode ser editado (R11).
@@ -427,16 +427,16 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [ ] **PRO-15** Cada evento tem página de gestão com URL própria, com edição, publicação, cancelamento, check-in e painel (R04).
 - [x] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai. _(2026-12-30: cadastro, saída e nova entrada pelo navegador, UI-SIGNUP-01 e E2E-ACCOUNT-01)_
 - [x] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos. _(2026-12-30: 0001, 0002 e 9999 respondidos entre 3,38 e 3,49 s; 0003 e 0004 em 33,12 s, WRK-SETTLEMENT-01 a 05)_
-- [ ] **PRO-18** Cartão sem 16 dígitos é rejeitado antes de criar o ingresso, na vitrine e na API.
+- [x] **PRO-18** Cartão sem 16 dígitos é rejeitado antes de criar o ingresso, na vitrine e na API. _(2026-12-30: recusado sem criar ingresso na vitrine, UI-PURCHASE-04 da F03, e na API, API-PURCHASE-03 da F05)_
 - [ ] **PRO-19** Evento cancelado não pode ser republicado (R11).
 
 ### 3. API de parceiros
 
-- [ ] **API-01** As três rotas seguem o contrato fixo: campos, status HTTP e códigos de erro.
-- [ ] **API-02** Sem chave ou com chave inválida, as três rotas respondem `401` com `unauthorized`.
+- [x] **API-01** As três rotas seguem o contrato fixo: campos, status HTTP e códigos de erro. _(2026-12-30: campos, status e códigos conferidos nas três rotas, API-EVENTS, API-PURCHASE e API-TICKET da F05)_
+- [x] **API-02** Sem chave ou com chave inválida, as três rotas respondem `401` com `unauthorized`. _(2026-12-30: sem chave, com chave vazia e com chave errada, API-ACCESS-01 e 02 da F05)_
 - [ ] **API-03** Compras pela API contam na lotação, no painel, no check-in e no cancelamento como as da vitrine.
-- [ ] **API-04** Os erros da compra são verificados na ordem fixa: `401`, `422`, `404`, `409`.
-- [ ] **API-05** A consulta de ingresso funciona para ingressos dos dois canais de venda.
+- [x] **API-04** Os erros da compra são verificados na ordem fixa: `401`, `422`, `404`, `409`. _(2026-12-30: API-ACCESS-03 e API-PURCHASE-06 a 10 da F05)_
+- [x] **API-05** A consulta de ingresso funciona para ingressos dos dois canais de venda. _(2026-12-30: ingresso da API e da vitrine consultados, API-TICKET-01 e E2E-TICKET-01 da F05)_
 
 ### 4. Especificação
 
@@ -459,11 +459,11 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 ### 6. Paralelismo e entrega
 
-- [ ] **ENT-01** Uma wave de duas ou mais features foi implementada em branches separadas, ao mesmo tempo, e integrada à `main` por PRs mergeados.
-- [ ] **ENT-02** O primeiro commit de cada PR da wave paralela é anterior ao último commit dos outros.
+- [x] **ENT-01** Uma wave de duas ou mais features foi implementada em branches separadas, ao mesmo tempo, e integrada à `main` por PRs mergeados. _(2026-12-30: wave 4, com F04 e F05 em branches próprias, integradas pelos PRs #6 e #5)_
+- [x] **ENT-02** O primeiro commit de cada PR da wave paralela é anterior ao último commit dos outros. _(2026-12-30: primeiros commits às 18:18 (F04) e 18:19 (F05); últimos às 19:55 (F04) e 19:59 (F05), no histórico da `main`)_
 - [ ] **ENT-03** O repositório é público no GitHub, com tudo na `main`.
 - [x] **ENT-04** README, "Como rodar": pré-requisitos e comandos de subir, derrubar e gates. _(2026-12-30: pré-requisitos e comandos no README, os mesmos exercitados na avaliação da F01)_
-- [ ] **ENT-05** README, "Endereços": `$WEB` e `$API`.
+- [x] **ENT-05** README, "Endereços": `$WEB` e `$API`. _(2026-12-30: `$WEB` e `$API` no README; produto no ar na `main` respondeu 200 nos dois, com o comando do README)_
 - [x] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro. _(2026-12-30: contas e chave no README, iguais às da seed verificada em CLI-SEED-01 e CLI-LIFECYCLE-04)_
 - [ ] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela.
 - [x] **ENT-08** README, "Decisões": stack e por quê, R07 sob concorrência, resposta assíncrona do gateway e isolamento da avaliação. _(2026-12-30: stack, R07, gateway e isolamento da avaliação descritos no README e conferidos com o código)_
