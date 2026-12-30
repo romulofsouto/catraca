@@ -90,13 +90,13 @@
         "F04",
         "F05"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-12-30T13:43:14Z",
-      "completed_at": null
+      "report_path": "docs/F06-event-cancellation/eval-report-2026-12-30T23-39-36Z.md",
+      "started_at": "2026-12-30T23:22:03Z",
+      "updated_at": "2026-12-30T23:52:09Z",
+      "completed_at": "2026-12-30T23:52:09Z"
     },
     "F07": {
       "name": "Check-in",
