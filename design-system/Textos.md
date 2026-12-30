@@ -42,10 +42,8 @@ Eventos à venda · Ver eventos à venda · Meus eventos · Nome · E-mail · Se
 
 Fora do PRD, aprovados para criar, editar e publicar eventos:
 
-Criar evento · Dados do evento · Salvar alterações · Alterações salvas · Evento publicado · Voltar para meus eventos · Horário de Brasília · Início · Local · Lotação · Preço (R$) · `Informe o local` · `O nome deve ter no máximo 120 caracteres` · `O local deve ter no máximo 160 caracteres` · `A lotação deve ser de no máximo 100.000` · `O preço deve ser de no máximo R$ 100.000,00`
+Criar evento · Dados do evento · Salvar alterações · Alterações salvas · Evento publicado · Voltar para meus eventos · Horário de Brasília · Início · Local · Lotação · Preço (R$) · `Informe o local` · `O nome deve ter no máximo 120 caracteres` · `O local deve ter no máximo 160 caracteres` · `A lotação deve ser de no máximo 100.000` · `O preço deve ser de no máximo R$ 100.000,00` · `Você ainda não criou eventos` · Criando evento… · Salvando… · Publicando…
 
 ## Propostos (não estão no PRD; aprove ou troque)
 
 Entrar para comprar · Ver meus ingressos · Compra registrada. O pagamento está em análise. · Comprando… · 16 dígitos. Pagamento simulado. · Número do cartão · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento
-
-Já em uso nas telas da F02, à espera de aprovação: `Você ainda não criou eventos` · Criando evento… · Salvando… · Publicando…

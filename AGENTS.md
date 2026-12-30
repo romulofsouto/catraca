@@ -29,7 +29,7 @@ A máquina precisa só de Docker, Git e Node.js 24 LTS. Não é preciso `.env` n
 | Enunciado do desafio e checklist de aprovação | `desafio.md` |
 | PRD: features, dependências, waves e critérios | `docs/PRD.md` |
 | Spec, plano, contrato e relatórios da F01 | `docs/F01-platform-accounts-and-access/` |
-| Spec, plano e contrato da F02 | `docs/F02-event-management-and-showcase/` |
+| Spec, plano, contrato e relatório da F02 | `docs/F02-event-management-and-showcase/` |
 | Arquivo de estado das features | `prd_progress.json` |
 | Design system: tokens, componentes, textos e telas | `design-system/` |
 | Páginas, server actions e route handlers | `app/` |
