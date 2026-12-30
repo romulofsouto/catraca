@@ -10,6 +10,7 @@ import { accounts } from "@/src/infra/persistence/schema/accounts";
 import { events } from "@/src/infra/persistence/schema/events";
 import { EventDrizzleQueries } from "@/src/infra/queries/event/event.drizzle-queries";
 import { EventDrizzleRepository } from "@/src/infra/repository/event/event.drizzle-repository";
+import { TicketDrizzleRepository } from "@/src/infra/repository/ticket/ticket.drizzle-repository";
 import { EditEventUseCase } from "@/src/usecase/event/edit-event.usecase";
 import { newEventDetails } from "../fixtures/events";
 import { createTestDatabase } from "./test-database";
@@ -96,12 +97,13 @@ describe("eventos no PostgreSQL", () => {
 
     const expected = [...same.sort((a, b) => (a.id < b.id ? -1 : 1)), later];
     expect(await queries.listOnSale()).toEqual(
-      expected.map(({ id, name, startsAt, location, priceCents }) => ({
+      expected.map(({ id, name, startsAt, location, priceCents, capacity }) => ({
         id,
         name,
         startsAt,
         location,
         priceCents,
+        availableSeats: capacity,
       })),
     );
     await expect(queries.findOnSale(EventId.from(later.id))).resolves.toMatchObject({
@@ -136,7 +138,7 @@ describe("eventos no PostgreSQL", () => {
 
   it("editar durante a publicacao nao volta a rascunho", async () => {
     const row = await saveNew();
-    const edit = new EditEventUseCase(unitOfWork, repository);
+    const edit = new EditEventUseCase(unitOfWork, repository, new TicketDrizzleRepository(database.db));
     const changes = newEventDetails();
     let finished = false;
     // A promessa começa aqui fora: dentro de `run`, a edição usaria a mesma transação.

@@ -16,13 +16,16 @@ export type EventDetailsInput = {
   priceCents: number;
 };
 
-/** Regras comuns à criação e à edição. Lança `InvalidEventError` com todos os campos inválidos. */
-export function parseEventDetails(input: EventDetailsInput): EventDetails {
+/**
+ * Regras comuns à criação e à edição. Lança `InvalidEventError` com todos os
+ * campos inválidos, inclusive uma lotação menor que as vagas ocupadas.
+ */
+export function parseEventDetails(input: EventDetailsInput, occupiedSeats = 0): EventDetails {
   const { errors, collect } = errorCollector();
   const name = collect(() => EventName.create(input.name));
   const start = collect(() => EventStart.create(input.startsAt, new Date()));
   const location = collect(() => EventLocation.create(input.location));
-  const capacity = collect(() => EventCapacity.create(input.capacity));
+  const capacity = collect(() => EventCapacity.create(input.capacity).ensureFits(occupiedSeats));
   const price = collect(() => EventPrice.create(input.priceCents));
   if (!name || !start || !location || !capacity || !price) throw new InvalidEventError(errors);
   return { name, start, location, capacity, price };

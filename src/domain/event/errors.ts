@@ -65,6 +65,16 @@ export class EventCapacityTooLargeError extends DomainError {
   }
 }
 
+/** A lotação pedida deixaria sem vaga quem já tem ingresso. */
+export class EventCapacityBelowOccupiedError extends DomainError {
+  readonly code = "EVENT_CAPACITY_BELOW_OCCUPIED";
+  readonly status = 422;
+
+  constructor(readonly occupiedSeats: number) {
+    super("Event capacity is below the occupied seats");
+  }
+}
+
 export class InvalidEventPriceError extends DomainError {
   readonly code = "INVALID_EVENT_PRICE";
   readonly status = 422;

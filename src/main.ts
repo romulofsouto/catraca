@@ -8,6 +8,7 @@ import { SessionDrizzleQueries } from "@/src/infra/queries/session/session.drizz
 import { AccountDrizzleRepository } from "@/src/infra/repository/account/account.drizzle-repository";
 import { EventDrizzleRepository } from "@/src/infra/repository/event/event.drizzle-repository";
 import { SessionDrizzleRepository } from "@/src/infra/repository/session/session.drizzle-repository";
+import { TicketDrizzleRepository } from "@/src/infra/repository/ticket/ticket.drizzle-repository";
 import { AuthenticateAccountUseCase } from "@/src/usecase/account/authenticate-account.usecase";
 import { RegisterAccountUseCase } from "@/src/usecase/account/register-account.usecase";
 import { CreateEventUseCase } from "@/src/usecase/event/create-event.usecase";
@@ -35,6 +36,7 @@ function build() {
   const passwordHasher = new ScryptPasswordHasherGateway();
   const unitOfWork = new DrizzleUnitOfWork(db);
   const events = new EventDrizzleRepository(db);
+  const tickets = new TicketDrizzleRepository(db);
   const eventQueries = new EventDrizzleQueries(db);
 
   return {
@@ -44,7 +46,7 @@ function build() {
     getCurrentAccount: new GetCurrentAccountUseCase(new SessionDrizzleQueries(db)),
     endSession: new EndSessionUseCase(sessions),
     createEvent: new CreateEventUseCase(events),
-    editEvent: new EditEventUseCase(unitOfWork, events),
+    editEvent: new EditEventUseCase(unitOfWork, events, tickets),
     publishEvent: new PublishEventUseCase(unitOfWork, events),
     listOwnedEvents: new ListOwnedEventsUseCase(eventQueries),
     getManagedEvent: new GetManagedEventUseCase(eventQueries),

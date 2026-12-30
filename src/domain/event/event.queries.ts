@@ -8,6 +8,8 @@ export type EventOnSale = {
   startsAt: Date;
   location: string;
   priceCents: number;
+  /** Lotação menos os ingressos pendentes e confirmados. Não mostre o número na vitrine. */
+  availableSeats: number;
 };
 
 export type OwnedEvent = {
