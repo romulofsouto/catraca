@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AccountId } from "@/src/domain/account/account-id.vo";
 import {
+  EventAlreadyCancelledError,
+  EventCancelledError,
   EventCapacityBelowOccupiedError,
   EventNotAvailableError,
   EventNotFoundError,
+  EventNotPublishedError,
   InvalidEventError,
 } from "@/src/domain/event/errors";
 import { Event } from "@/src/domain/event/event.entity";
@@ -14,6 +17,7 @@ import { EventInMemoryRepository } from "@/src/infra/repository/event/event.in-m
 import { TicketInMemoryRepository } from "@/src/infra/repository/ticket/ticket.in-memory-repository";
 import { newEventDetails } from "@/tests/fixtures/events";
 import { newTicketProps } from "@/tests/fixtures/tickets";
+import { CancelEventUseCase } from "./cancel-event.usecase";
 import { CreateEventUseCase } from "./create-event.usecase";
 import { EditEventUseCase } from "./edit-event.usecase";
 import { GetEventOnSaleUseCase } from "./get-event-on-sale.usecase";
@@ -36,6 +40,7 @@ let events: EventInMemoryRepository;
 let tickets: TicketInMemoryRepository;
 let create: CreateEventUseCase;
 let edit: EditEventUseCase;
+let cancel: CancelEventUseCase;
 let publish: PublishEventUseCase;
 let listOwned: ListOwnedEventsUseCase;
 let getManaged: GetManagedEventUseCase;
@@ -50,6 +55,7 @@ beforeEach(() => {
   create = new CreateEventUseCase(events);
   edit = new EditEventUseCase(unitOfWork, events, tickets);
   publish = new PublishEventUseCase(unitOfWork, events);
+  cancel = new CancelEventUseCase(unitOfWork, events, tickets);
   listOwned = new ListOwnedEventsUseCase(queries);
   getManaged = new GetManagedEventUseCase(queries);
   listOnSale = new ListEventsOnSaleUseCase(queries);
@@ -154,6 +160,88 @@ describe("publicar", () => {
     await publish.execute({ actorId: A, eventId });
     await publish.execute({ actorId: A, eventId });
     expect(events.items.get(eventId)?.status).toBe("published");
+  });
+});
+
+describe("cancelar", () => {
+  const STATUSES = ["pending", "confirmed", "declined", "cancelled", "refunded"];
+
+  async function newPublished() {
+    const { eventId } = await create.execute({ actorId: A, ...newEventDetails() });
+    await publish.execute({ actorId: A, eventId });
+    // Um ingresso de cada estado, em cada canal.
+    for (const buyer of [{}, { accountId: B, buyerEmail: null }]) {
+      for (const status of STATUSES) {
+        await tickets.save(Ticket.restore({ ...newTicketProps(eventId), ...buyer, status }));
+      }
+    }
+    return eventId;
+  }
+
+  const snapshot = (eventId: string) =>
+    [...tickets.items.values()]
+      .filter((ticket) => ticket.eventId === eventId)
+      .map(({ id, code, channel, accountId, buyerEmail, status, pricePaidCents }) => ({
+        ticket: [id, code, channel, accountId, buyerEmail, pricePaidCents],
+        status,
+      }));
+
+  it("cancelar muda os ingressos do evento e de nenhum outro", async () => {
+    const [target, other] = [await newPublished(), await newPublished()];
+    const [before, otherBefore] = [snapshot(target), snapshot(other)];
+
+    await cancel.execute({ actorId: A, eventId: target });
+
+    expect(events.items.get(target)?.status).toBe("cancelled");
+    const after = snapshot(target);
+    expect(after.map(({ ticket }) => ticket)).toEqual(before.map(({ ticket }) => ticket));
+    const final = ["cancelled", "refunded", "declined", "cancelled", "refunded"];
+    expect(after.map(({ status }) => status)).toEqual([...final, ...final]);
+    expect(events.items.get(other)?.status).toBe("published");
+    expect(snapshot(other)).toEqual(otherBefore);
+  });
+
+  it("rascunho e evento ja cancelado sao recusados", async () => {
+    const { eventId: draft } = await create.execute({ actorId: A, ...newEventDetails() });
+    await expect(cancel.execute({ actorId: A, eventId: draft })).rejects.toThrow(
+      EventNotPublishedError,
+    );
+    expect(events.items.get(draft)?.status).toBe("draft");
+
+    const eventId = await newPublished();
+    await cancel.execute({ actorId: A, eventId });
+    const before = snapshot(eventId);
+    await expect(cancel.execute({ actorId: A, eventId })).rejects.toThrow(
+      EventAlreadyCancelledError,
+    );
+    expect(snapshot(eventId)).toEqual(before);
+  });
+
+  it("editar evento cancelado nao confere os campos", async () => {
+    const eventId = await newPublished();
+    await cancel.execute({ actorId: A, eventId });
+    const { name } = events.items.get(eventId)!;
+    for (const details of [INVALID, newEventDetails()]) {
+      await expect(edit.execute({ actorId: A, eventId, ...details })).rejects.toThrow(
+        EventCancelledError,
+      );
+    }
+    await expect(publish.execute({ actorId: A, eventId })).rejects.toThrow(EventCancelledError);
+    expect(events.items.get(eventId)).toMatchObject({ name, status: "cancelled" });
+  });
+
+  it("so o dono cancela", async () => {
+    const eventId = await newPublished();
+    const before = snapshot(eventId);
+    for (const target of [
+      { actorId: B, eventId },
+      { actorId: A, eventId: "00000000-0000-4000-8000-000000000000" },
+      { actorId: A, eventId: "abc" },
+    ]) {
+      await expect(cancel.execute(target)).rejects.toThrow(EventNotFoundError);
+    }
+    expect(events.items.get(eventId)?.status).toBe("published");
+    expect(snapshot(eventId)).toEqual(before);
   });
 });
 

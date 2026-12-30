@@ -7,6 +7,10 @@ export type TicketStatusName = (typeof NAMES)[number];
 /** Estados em que o ingresso ocupa uma vaga do evento. */
 export const OCCUPYING_STATUSES: readonly TicketStatusName[] = ["pending", "confirmed"];
 
+/** O que cada ingresso vira quando o evento é cancelado. Os que não aparecem aqui não mudam. */
+export const STATUS_AFTER_EVENT_CANCELLATION: Partial<Record<TicketStatusName, TicketStatusName>> =
+  { pending: "cancelled", confirmed: "refunded" };
+
 export class TicketStatus {
   private constructor(readonly value: TicketStatusName) {}
 

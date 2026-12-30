@@ -15,4 +15,10 @@ export interface TicketRepository {
    * contagem inclui a compra que terminou enquanto esta esperava.
    */
   countOccupied(eventId: EventId): Promise<number>;
+  /**
+   * Leva os ingressos do evento ao estado final do cancelamento, de uma vez.
+   * Chame depois de bloquear o evento, para alcançar também as compras e as
+   * respostas do gateway que terminaram enquanto o cancelamento esperava.
+   */
+  cancelByEvent(eventId: EventId): Promise<void>;
 }

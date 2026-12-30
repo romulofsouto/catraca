@@ -6,6 +6,11 @@ import { EventName } from "./event-name.vo";
 import { EventPrice } from "./event-price.vo";
 import { EventStart } from "./event-start.vo";
 import { EventStatus, type EventStatusName } from "./event-status.vo";
+import {
+  EventAlreadyCancelledError,
+  EventCancelledError,
+  EventNotPublishedError,
+} from "./errors";
 
 /** Dados que o organizador preenche, na criação e na edição. */
 export type EventDetails = {
@@ -56,29 +61,50 @@ export class Event {
     );
   }
 
+  /** Um evento cancelado não muda mais. */
+  ensureCanChange(): void {
+    if (this.isCancelled) throw new EventCancelledError();
+  }
+
   /**
    * Vale para rascunhos e publicados, e não muda o estado. A lotação não pode
    * ficar abaixo das vagas ocupadas, contadas com o evento bloqueado.
    */
   edit(details: EventDetails, occupiedSeats: number): void {
+    this.ensureCanChange();
     details.capacity.ensureFits(occupiedSeats);
     this._details = details;
   }
 
-  /** Só um rascunho muda de estado; publicar de novo não altera nada. */
+  /** Publicar de novo um evento publicado não altera nada. */
   publish(): void {
-    if (this._status.equals(EventStatus.draft())) this._status = EventStatus.published();
+    this.ensureCanChange();
+    this._status = EventStatus.published();
+  }
+
+  /**
+   * Só um publicado é cancelado, mesmo depois do início, e não há volta. Os
+   * ingressos mudam na mesma transação, com `TicketRepository.cancelByEvent`.
+   */
+  cancel(): void {
+    if (this.isCancelled) throw new EventAlreadyCancelledError();
+    if (!this.isOnSale) throw new EventNotPublishedError();
+    this._status = EventStatus.cancelled();
   }
 
   /** Vagas ainda à venda. Um evento cancelado não tem nenhuma. */
   availableSeats(occupiedSeats: number): number {
-    if (this._status.equals(EventStatus.cancelled())) return 0;
+    if (this.isCancelled) return 0;
     return this.capacity - occupiedSeats;
   }
 
   /** Só publicados são vendidos, mesmo depois do início. */
   get isOnSale(): boolean {
     return this._status.equals(EventStatus.published());
+  }
+
+  private get isCancelled(): boolean {
+    return this._status.equals(EventStatus.cancelled());
   }
 
   isOwnedBy(accountId: AccountId): boolean {

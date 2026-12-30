@@ -15,8 +15,9 @@ export class EditEventUseCase {
 
   async execute(input: EditEventInput): Promise<EditEventOutput> {
     return this.unitOfWork.run(async () => {
-      // Primeiro o dono, depois os campos: quem não é dono não recebe mensagem de campo.
+      // Primeiro o dono, depois o estado e só então os campos.
       const event = await lockOwnedEvent(this.events, input);
+      event.ensureCanChange();
       // Depois do bloqueio e em outra consulta, para contar as compras que acabaram de terminar.
       const occupiedSeats = await this.tickets.countOccupied(EventId.from(event.id));
       event.edit(parseEventDetails(input, occupiedSeats), occupiedSeats);

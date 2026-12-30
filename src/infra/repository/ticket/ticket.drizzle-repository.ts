@@ -1,7 +1,11 @@
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import type { EventId } from "@/src/domain/event/event-id.vo";
 import type { TicketId } from "@/src/domain/ticket/ticket-id.vo";
-import { OCCUPYING_STATUSES } from "@/src/domain/ticket/ticket-status.vo";
+import {
+  OCCUPYING_STATUSES,
+  STATUS_AFTER_EVENT_CANCELLATION,
+  type TicketStatusName,
+} from "@/src/domain/ticket/ticket-status.vo";
 import type { Ticket } from "@/src/domain/ticket/ticket.entity";
 import type { TicketRepository } from "@/src/domain/ticket/ticket.repository";
 import type { Database } from "@/src/infra/persistence/database";
@@ -37,5 +41,23 @@ export class TicketDrizzleRepository implements TicketRepository {
         and(eq(tickets.eventId, eventId.value), inArray(tickets.status, [...OCCUPYING_STATUSES])),
       );
     return row.occupied;
+  }
+
+  /** Um só comando: o evento pode ter 100.000 ingressos, e o bloqueio dura até o fim dele. */
+  async cancelByEvent(eventId: EventId): Promise<void> {
+    const changes = Object.entries(STATUS_AFTER_EVENT_CANCELLATION);
+    const cases = changes.map(([before, after]) => sql`when ${before} then ${after}`);
+    await currentDatabase(this.db)
+      .update(tickets)
+      .set({ status: sql`case ${tickets.status} ${sql.join(cases, sql` `)} end` })
+      .where(
+        and(
+          eq(tickets.eventId, eventId.value),
+          inArray(
+            tickets.status,
+            changes.map(([before]) => before as TicketStatusName),
+          ),
+        ),
+      );
   }
 }

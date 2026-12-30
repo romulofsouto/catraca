@@ -1,4 +1,4 @@
-import { DomainError, NotFoundError } from "@/src/domain/_shared/errors";
+import { ConflictError, DomainError, NotFoundError } from "@/src/domain/_shared/errors";
 
 // As mensagens não repetem o valor recebido: erros podem ir para o log.
 
@@ -119,6 +119,35 @@ export class EventNotFoundError extends NotFoundError {
 
   constructor() {
     super("Event not found");
+  }
+}
+
+/** Editar ou publicar um evento cancelado: o cancelamento não tem volta. */
+export class EventCancelledError extends ConflictError {
+  readonly code = "EVENT_CANCELLED";
+  readonly status = 409;
+
+  constructor() {
+    super("A cancelled event cannot change");
+  }
+}
+
+export class EventAlreadyCancelledError extends ConflictError {
+  readonly code = "EVENT_ALREADY_CANCELLED";
+  readonly status = 409;
+
+  constructor() {
+    super("Event is already cancelled");
+  }
+}
+
+/** Um rascunho não pode ser cancelado. */
+export class EventNotPublishedError extends ConflictError {
+  readonly code = "EVENT_NOT_PUBLISHED";
+  readonly status = 409;
+
+  constructor() {
+    super("Only published events can be cancelled");
   }
 }
 
