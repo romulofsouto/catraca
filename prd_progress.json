@@ -72,13 +72,13 @@
         "F02",
         "F03"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-12-30T13:43:14Z",
-      "completed_at": null
+      "report_path": "docs/F05-partner-api/eval-report-2026-12-30T21-25-34Z.md",
+      "started_at": "2026-12-30T21:15:10Z",
+      "updated_at": "2026-12-30T21:32:58Z",
+      "completed_at": "2026-12-30T21:32:58Z"
     },
     "F06": {
       "name": "Event Cancellation",

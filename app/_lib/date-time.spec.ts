@@ -4,6 +4,7 @@ import {
   formatDateTime,
   parseLocalDateTime,
   toLocalDateTime,
+  toOffsetDateTime,
 } from "./date-time";
 
 describe("parseLocalDateTime", () => {
@@ -50,5 +51,15 @@ describe("exibição", () => {
     for (const raw of ["2030-06-15T21:00", "2030-06-15T00:00", "2030-06-15T21:00:30"]) {
       expect(toLocalDateTime(parseLocalDateTime(raw))).toBe(raw);
     }
+  });
+});
+
+describe("toOffsetDateTime", () => {
+  it("data sai com o deslocamento de Sao Paulo", () => {
+    const format = (raw: string) => toOffsetDateTime(new Date(raw));
+    expect(format("2030-06-16T00:00:00Z")).toBe("2030-06-15T21:00:00-03:00");
+    expect(format("2030-06-16T00:00:30.999Z")).toBe("2030-06-15T21:00:30-03:00");
+    // Horário de verão, extinto depois deste.
+    expect(format("2019-01-15T23:00:00Z")).toBe("2019-01-15T21:00:00-02:00");
   });
 });

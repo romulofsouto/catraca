@@ -6,6 +6,7 @@ import { SimulatedPaymentGateway } from "@/src/infra/gateway/simulated-payment.g
 import { createDatabase, createPool, isDatabaseReady } from "@/src/infra/persistence/database";
 import { DrizzleUnitOfWork } from "@/src/infra/persistence/drizzle-unit-of-work";
 import { EventDrizzleQueries } from "@/src/infra/queries/event/event.drizzle-queries";
+import { PartnerDrizzleQueries } from "@/src/infra/queries/partner/partner.drizzle-queries";
 import { SessionDrizzleQueries } from "@/src/infra/queries/session/session.drizzle-queries";
 import { PurchasedTicketDrizzleQueries } from "@/src/infra/queries/ticket/purchased-ticket.drizzle-queries";
 import { AccountDrizzleRepository } from "@/src/infra/repository/account/account.drizzle-repository";
@@ -21,8 +22,10 @@ import { GetManagedEventUseCase } from "@/src/usecase/event/get-managed-event.us
 import { ListEventsOnSaleUseCase } from "@/src/usecase/event/list-events-on-sale.usecase";
 import { ListOwnedEventsUseCase } from "@/src/usecase/event/list-owned-events.usecase";
 import { PublishEventUseCase } from "@/src/usecase/event/publish-event.usecase";
+import { AuthenticatePartnerUseCase } from "@/src/usecase/partner/authenticate-partner.usecase";
 import { EndSessionUseCase } from "@/src/usecase/session/end-session.usecase";
 import { GetCurrentAccountUseCase } from "@/src/usecase/session/get-current-account.usecase";
+import { GetTicketUseCase } from "@/src/usecase/ticket/get-ticket.usecase";
 import { ListPurchasedTicketsUseCase } from "@/src/usecase/ticket/list-purchased-tickets.usecase";
 import { PurchaseTicketUseCase } from "@/src/usecase/ticket/purchase-ticket.usecase";
 import { SettleTicketUseCase } from "@/src/usecase/ticket/settle-ticket.usecase";
@@ -61,6 +64,8 @@ function build() {
     authenticateAccount: new AuthenticateAccountUseCase(accounts, sessions, passwordHasher),
     getCurrentAccount: new GetCurrentAccountUseCase(new SessionDrizzleQueries(db)),
     endSession: new EndSessionUseCase(sessions),
+    authenticatePartner: new AuthenticatePartnerUseCase(new PartnerDrizzleQueries(db)),
+    getTicket: new GetTicketUseCase(tickets),
     createEvent: new CreateEventUseCase(events),
     editEvent: new EditEventUseCase(unitOfWork, events, tickets),
     publishEvent: new PublishEventUseCase(unitOfWork, events),

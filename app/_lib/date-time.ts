@@ -75,3 +75,13 @@ export function formatCardDate(date: Date): { day: string; month: string; time: 
   const { weekday, day, month, hour, minute } = partsOf(DISPLAY, date);
   return { day, month: month.replace(".", ""), time: `${weekday}, ${hour}:${minute}` };
 }
+
+/** ISO 8601 com o deslocamento de São Paulo naquele instante: `2030-06-15T21:00:00-03:00`. */
+export function toOffsetDateTime(date: Date): string {
+  const local = toLocalText(date);
+  // O texto local não tem milissegundos; o arredondamento descarta essa diferença.
+  const minutes = Math.round((Date.parse(`${local}Z`) - date.getTime()) / 60_000);
+  const [hours, rest] = [Math.trunc(Math.abs(minutes) / 60), Math.abs(minutes) % 60];
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${local}${minutes < 0 ? "-" : "+"}${pad(hours)}:${pad(rest)}`;
+}

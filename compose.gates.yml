@@ -50,6 +50,8 @@ services:
     environment:
       HOME: /tmp
       E2E_BASE_URL: http://localhost:3000
+      # Para o que nenhuma tela mostra, como o ID de um ingresso da vitrine.
+      E2E_DATABASE_URL: postgresql://catraca:catraca@db:5432/catraca_e2e
     command: ["node", "node_modules/@playwright/test/cli.js", "test"]
     depends_on:
       app:
