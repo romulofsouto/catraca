@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { purchaseTicket } from "@/app/_actions/ticket-actions";
 import { EMPTY_PURCHASE } from "@/app/_lib/purchase-form";
@@ -56,6 +57,9 @@ function Compra({ eventId, evento, data, esgotado, focar, onComprarOutro }: Comp
           codigo={state.ticket.code}
           status={state.ticket.status}
         />
+        <Link className="btn sec" href="/meus-ingressos">
+          Ver meus ingressos
+        </Link>
         <button type="button" className="btn sec" onClick={onComprarOutro}>
           Comprar outro ingresso
         </button>

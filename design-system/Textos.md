@@ -50,6 +50,12 @@ Fora do PRD, aprovados para comprar ingressos:
 
 Entrar para comprar · Número do cartão · 16 dígitos. Pagamento simulado. · Comprando… · Compra registrada. O pagamento está em análise. · Comprar outro ingresso · Acesso restrito a participantes
 
+## Aprovados na F04
+
+Fora do PRD, aprovados para a lista de ingressos:
+
+Ver meus ingressos · Recarregue a página para atualizar.
+
 ## Propostos (não estão no PRD; aprove ou troque)
 
-Ver meus ingressos · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento
+Código do ingresso · Check-in · Painel · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento

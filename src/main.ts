@@ -8,6 +8,7 @@ import { DrizzleUnitOfWork } from "@/src/infra/persistence/drizzle-unit-of-work"
 import { EventDrizzleQueries } from "@/src/infra/queries/event/event.drizzle-queries";
 import { PartnerDrizzleQueries } from "@/src/infra/queries/partner/partner.drizzle-queries";
 import { SessionDrizzleQueries } from "@/src/infra/queries/session/session.drizzle-queries";
+import { PurchasedTicketDrizzleQueries } from "@/src/infra/queries/ticket/purchased-ticket.drizzle-queries";
 import { AccountDrizzleRepository } from "@/src/infra/repository/account/account.drizzle-repository";
 import { EventDrizzleRepository } from "@/src/infra/repository/event/event.drizzle-repository";
 import { SessionDrizzleRepository } from "@/src/infra/repository/session/session.drizzle-repository";
@@ -25,6 +26,7 @@ import { AuthenticatePartnerUseCase } from "@/src/usecase/partner/authenticate-p
 import { EndSessionUseCase } from "@/src/usecase/session/end-session.usecase";
 import { GetCurrentAccountUseCase } from "@/src/usecase/session/get-current-account.usecase";
 import { GetTicketUseCase } from "@/src/usecase/ticket/get-ticket.usecase";
+import { ListPurchasedTicketsUseCase } from "@/src/usecase/ticket/list-purchased-tickets.usecase";
 import { PurchaseTicketUseCase } from "@/src/usecase/ticket/purchase-ticket.usecase";
 import { SettleTicketUseCase } from "@/src/usecase/ticket/settle-ticket.usecase";
 
@@ -72,6 +74,7 @@ function build() {
     listEventsOnSale: new ListEventsOnSaleUseCase(eventQueries),
     getEventOnSale: new GetEventOnSaleUseCase(eventQueries),
     purchaseTicket: new PurchaseTicketUseCase(unitOfWork, events, tickets, gateway),
+    listPurchasedTickets: new ListPurchasedTicketsUseCase(new PurchasedTicketDrizzleQueries(db)),
     paymentAnswers: new SimulatedPaymentAnswers(db, (answer) => settleTicket.execute(answer)),
   };
 }
