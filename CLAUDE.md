@@ -23,12 +23,6 @@ This repository is the delivery of the Catraca challenge described in `desafio.m
 - [ ] Estados de vazio, erro, envio e bloqueio implementados
 - [ ] Nenhum dado de outro organizador ou participante na resposta
 
-### Pontos do PRD a ajustar
-
-- O §3 deve considerar navegadores de celular além dos navegadores de computador; aplicativo nativo continua fora do escopo.
-- O §7 deixa qualidade visual fora do escopo. Ao aplicar este design system, registre essa mudança.
-- O §3 exige que o visitante veja disponibilidade, mas a vitrine (F02) não lista esse dado; o design mostra apenas o selo `Ingressos esgotados` no cartão, portanto essa lacuna deve ser confirmada ao ajustar o PRD.
-
 ## Processo do desafio (obrigatório em toda execução)
 
 O `desafio.md` é a fonte da verdade: o enunciado define o que é exigido, e a seção "Checklist de aprovação", no final, registra o que já foi atendido. O objetivo é ser aprovado, e o usuário espera ser orientado passo a passo.

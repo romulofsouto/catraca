@@ -46,7 +46,7 @@ The differentiator is that the rules are verified where features meet: every dep
 
 **Visitor**
 - Browses without an account.
-- Needs to see only events that are really on sale, with date, location, price and availability.
+- Needs to see only events that are really on sale, with date, location and price, and to know which ones are sold out.
 - Creates an account only when deciding to buy.
 
 **Participant**
@@ -66,7 +66,7 @@ The differentiator is that the rules are verified where features meet: every dep
 
 ### Behavioral Profile
 
-- Human users access the product through a desktop browser and reload the page to see updated information.
+- Human users access the product through a desktop or phone browser and reload the page to see updated information.
 - Events are small and local, and sales come in short peaks.
 - All of them expect the same event to show the same availability in every channel.
 
@@ -159,6 +159,7 @@ The differentiator is that the rules are verified where features meet: every dep
 - Two account roles: participant and organizer. Sign-up always creates a participant.
 - The same login page serves both roles. The organizer area accepts only organizers, both for pages and for actions.
 - Dates are entered and displayed in the America/Sao_Paulo time zone.
+- The interface follows `design-system/` for appearance and works in desktop and phone browsers, from 320px wide, without horizontal scrolling. This document prevails on business rules.
 - `AGENTS.md` at the root is the entry point for agents, with the start, stop and gates commands, the project rules and the artifact map.
 
 **Experience:**
@@ -198,7 +199,7 @@ The differentiator is that the rules are verified where features meet: every dep
 - The organizer area opens with the list of the organizer's events, showing name, date and state (`Rascunho`, `Publicado` or `Cancelado`), and a "Novo evento" button.
 - After creation, the organizer lands on the management page of the event, which holds the edit form and the "Publicar" button. Later features add cancellation, check-in and dashboard to this same page.
 - Saving shows a success message and the stored values. A rejected change keeps the typed values and leaves the stored event unchanged.
-- The showcase shows name, date and time, location and price. Selecting an event opens its public page. Without events, it shows `Nenhum evento à venda no momento`.
+- The showcase shows name, date and time, location and price. F03 adds the sold-out badge to this same list. Selecting an event opens its public page. Without events, it shows `Nenhum evento à venda no momento`.
 
 **Error Handling:**
 - Start in the past: `A data de início precisa estar no futuro`, and nothing is saved.
@@ -212,7 +213,7 @@ The differentiator is that the rules are verified where features meet: every dep
 **Consumes:**
 - F01: account identity (account ID) to link the ticket to the participant
 - F02: event record (event ID, capacity, current price, publication state)
-- F02: showcase of events on sale, where the purchase starts
+- F02: showcase of events on sale, where the purchase starts and sold-out events are marked
 
 **Provides:**
 - Ticket record: ticket ID, code, event ID, buyer, sales channel, status, price paid and purchase time (used by F04, F05, F06, F07, F08)
@@ -246,7 +247,8 @@ The differentiator is that the rules are verified where features meet: every dep
 **Experience:**
 - On the public event page, the participant types the card number and presses "Comprar". The confirmation shows the ticket code with status `pendente`.
 - A visitor sees a button that leads to login. An organizer sees the event without the purchase form.
-- With no available seats, the page shows `Ingressos esgotados` in place of the form. If the last seat is taken after the page was opened, the attempt answers with the same message.
+- On the showcase, an event with no available seats stays listed with the badge `Ingressos esgotados`. The number of available seats is not shown to visitors or participants.
+- With no available seats, the event page shows `Ingressos esgotados` in place of the form. If the last seat is taken after the page was opened, the attempt answers with the same message.
 - On the management page, a capacity below the occupied seats is refused with a message that shows the current number of occupied seats.
 
 **Error Handling:**
@@ -441,8 +443,8 @@ The differentiator is that the rules are verified where features meet: every dep
 - Reactivating a cancelled event
 
 **Interface**
-- Mobile application
-- Visual quality requirements
+- Native mobile application; phone browsers are supported
+- Acceptance criteria for visual quality; the interface follows `design-system/`, but no criterion evaluates appearance
 - Real-time updates; reloading the page is enough
 - Choice of time zone; the product uses America/Sao_Paulo
 
@@ -535,7 +537,7 @@ graph TD
 - [ ] **F03-AC03** With a card ending in 0002, or in any ending outside the table, the ticket is declined within 5 seconds and the seat is released (R05, R08)
 - [ ] **F03-AC04** With cards ending in 0003 and 0004, the ticket is still pending and occupying a seat 29 seconds after the purchase, and is confirmed or declined, respectively, within 40 seconds (R05, R08)
 - [ ] **F03-AC05** A card without exactly 16 digits is refused, and no ticket is created
-- [ ] **F03-AC06** Without available seats, the event page shows `Ingressos esgotados`, and an attempt from a page opened earlier receives the same message (R07)
+- [ ] **F03-AC06** Without available seats, the event stays on the showcase with the badge `Ingressos esgotados`, the event page shows the same text in place of the form, and an attempt from a page opened earlier receives the same message (R07)
 - [ ] **F03-AC07** With capacity 5, 30 simultaneous purchase operations create exactly 5 tickets, in 10 consecutive rounds with new events (R07)
 - [ ] **F03-AC08** Reducing capacity below occupied seats is refused; reducing it to the exact number of occupied seats and increasing it are accepted (R03)
 - [ ] **F03-AC09** Capacity reductions simultaneous with purchases never leave occupied seats above capacity (R03, R07)

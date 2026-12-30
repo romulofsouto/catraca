@@ -19,9 +19,3 @@ Cole no `AGENTS.md` do projeto, junto do mapa de artefatos (F01-AC10), depois de
 - [ ] Textos iguais aos de Textos.md
 - [ ] Estados de vazio, erro, envio e bloqueio implementados
 - [ ] Nenhum dado de outro organizador ou participante na resposta
-
-## Pontos do PRD a ajustar
-
-- §3 diz que pessoas usam navegador de computador; este design também cobre navegadores de celular (aplicativo nativo segue fora do escopo).
-- §7 deixa qualidade visual fora do escopo; se este design system passar a valer, registre isso.
-- §3 diz que o visitante precisa ver disponibilidade, mas a vitrine (F02) não lista esse dado. O design mostra apenas o selo "Ingressos esgotados" no cartão: confirme.
