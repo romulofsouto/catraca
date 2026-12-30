@@ -1,0 +1,1 @@
+Os 6 números, nesta ordem e com estes rótulos exatos. Calculados dos ingressos em uma única leitura. Dois por linha no celular, três a partir de 640px. Valores com mais de 9 caracteres (ex.: `R$ 100.000,00`) ganham a classe `.longo` e ocupam a linha toda, sem quebrar.

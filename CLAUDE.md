@@ -6,6 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This repository is the delivery of the Catraca challenge described in `desafio.md`. The Next.js scaffold (App Router in `app/`, TypeScript, Tailwind, ESLint) is generated, but no product code, tests, Docker setup or seed exists yet. Available scripts: `npm run dev`, `npm run build`, `npm run start`, `npm run lint`. Update this section as real commands and architecture appear.
 
+## Interface
+
+- Antes de criar ou alterar qualquer tela, leia `design-system/README.md`, `Usabilidade.md` e `Textos.md`.
+- Use somente os tokens de `tokens.css` e as classes de `components/bundle.css`.
+- Consulte a tela correspondente em `design-system/telas/`.
+- O PRD manda nas regras de negócio; o design system manda na aparência. Em conflito, pare e pergunte.
+
+### Lista de conferência por tela
+
+- [ ] Sem cor, medida ou fonte fora dos tokens
+- [ ] Funciona em 320px e 1280px, sem rolagem horizontal
+- [ ] Usável só com teclado; foco visível
+- [ ] Temas claro e escuro legíveis
+- [ ] Textos iguais aos de `Textos.md`
+- [ ] Estados de vazio, erro, envio e bloqueio implementados
+- [ ] Nenhum dado de outro organizador ou participante na resposta
+
 ## Processo do desafio (obrigatório em toda execução)
 
 O `desafio.md` é a fonte da verdade: o enunciado define o que é exigido, e a seção "Checklist de aprovação", no final, registra o que já foi atendido. O objetivo é ser aprovado, e o usuário espera ser orientado passo a passo.

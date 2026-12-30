@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "next-best-practices": {
+      "commit": "549fe45a4034ca8a565bf4c7795c03d215aec1dd",
+      "computedHash": "931a89d107bf740f64a2f36604f48b1da73f5e521ae1d73347df629901362b8f",
+      "skillPath": "skills/next-best-practices/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
