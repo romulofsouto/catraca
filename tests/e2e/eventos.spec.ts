@@ -202,13 +202,98 @@ test.describe("publicar", () => {
   });
 });
 
+test.describe("vitrine", () => {
+  const card = (page: Page, name: string) =>
+    page.getByRole("main").getByRole("link").filter({ hasText: name });
+
+  test("o rascunho só aparece ao visitante depois de publicado", async ({ page, browser }) => {
+    const event = await createEvent(page);
+    const publicPath = `/eventos/${event.id}`;
+    const visitor = await (await browser.newContext()).newPage();
+
+    await visitor.goto("/");
+    await expect(card(visitor, event.name)).toHaveCount(0);
+    const draft = await visitor.goto(publicPath);
+    expect(draft?.status()).toBe(404);
+    const body = (await draft?.text()) ?? "";
+    for (const value of [event.name, event.location]) expect(body).not.toContain(value);
+    await expect(visitor.getByRole("heading", { name: "Evento indisponível" })).toBeVisible();
+
+    // A dona já abriu a vitrine antes: a página guardada pelo navegador não pode voltar.
+    await page.getByRole("link", { name: "Catraca" }).click();
+    await expect(page.getByRole("heading", { name: "Eventos à venda" })).toBeVisible();
+    await page.goBack();
+    await publishEvent(page);
+    await page.getByRole("link", { name: "Catraca" }).click();
+    await expect(card(page, event.name)).toBeVisible();
+
+    await visitor.getByRole("link", { name: "Ver eventos à venda" }).click();
+    await expect(visitor).toHaveURL("/");
+    await visitor.reload();
+    const item = card(visitor, event.name);
+    await expect(item.locator(".data")).toHaveText("15jun");
+    await expect(item).toContainText("sáb., 21:00 · Bar do Zeca");
+    await expect(item).toContainText("R$ 100,00");
+    await item.click();
+    await expect(visitor).toHaveURL(publicPath);
+    await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(event.name);
+    for (const text of ["sáb., 15 jun. 2030, 21:00", "Bar do Zeca", "R$ 100,00"]) {
+      await expect(visitor.getByText(text)).toBeVisible();
+    }
+    await visitor.context().close();
+  });
+
+  test("editar um publicado muda a página pública, e a ordem é a do início", async ({ page }) => {
+    const later = await createEvent(page, { startsAt: "2030-06-16T21:00" });
+    await publishEvent(page);
+    const sooner = await createEvent(page);
+    await publishEvent(page);
+    await fillEvent(page, { price: "150,00" });
+    await save(page);
+    await expect(page.getByText("Alterações salvas")).toBeVisible();
+    await expectStatus(page, "Publicado");
+
+    await page.goto(`/eventos/${sooner.id}`);
+    await expect(page.getByText("R$ 150,00")).toBeVisible();
+    await page.goto("/");
+    const names = await page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
+    expect(names).toContain(sooner.name);
+    expect(names.indexOf(sooner.name)).toBeLessThan(names.indexOf(later.name));
+  });
+
+  test("aparelho em outro fuso vê o horário de São Paulo", async ({ page, browser }) => {
+    const event = await createEvent(page);
+    await publishEvent(page);
+    const context = await browser.newContext({ timezoneId: "Asia/Tokyo" });
+    const visitor = await context.newPage();
+    await visitor.goto(`/eventos/${event.id}`);
+    await expect(visitor.getByText("sáb., 15 jun. 2030, 21:00")).toBeVisible();
+    await context.close();
+  });
+
+  test("evento inexistente responde 404", async ({ request }) => {
+    for (const id of ["00000000-0000-4000-8000-000000000000", "abc"]) {
+      const response = await request.get(`/eventos/${id}`);
+      expect(response.status()).toBe(404);
+      expect(await response.text()).toContain("Evento indisponível");
+    }
+  });
+});
+
 test.describe("aparência", () => {
   test("as telas cabem em 320px e 1280px com os maiores textos", async ({ page }) => {
     const event = await createEvent(page, {
       name: newEventForm().name.replaceAll(" ", "").padEnd(120, "M"),
       location: "M".repeat(160),
     });
-    for (const path of ["/organizador", "/organizador/eventos/novo", event.path]) {
+    await publishEvent(page);
+    for (const path of [
+      "/",
+      `/eventos/${event.id}`,
+      "/organizador",
+      "/organizador/eventos/novo",
+      event.path,
+    ]) {
       await expectFits(page, path);
     }
   });
