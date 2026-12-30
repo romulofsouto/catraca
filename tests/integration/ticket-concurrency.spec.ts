@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AccountId } from "@/src/domain/account/account-id.vo";
 import { InvalidEventError } from "@/src/domain/event/errors";
 import { SoldOutError } from "@/src/domain/ticket/errors";
+import { SimulatedPaymentGateway } from "@/src/infra/gateway/simulated-payment.gateway";
 import { DrizzleUnitOfWork } from "@/src/infra/persistence/drizzle-unit-of-work";
 import { accounts } from "@/src/infra/persistence/schema/accounts";
 import { events } from "@/src/infra/persistence/schema/events";
@@ -12,6 +13,7 @@ import { EventDrizzleRepository } from "@/src/infra/repository/event/event.drizz
 import { TicketDrizzleRepository } from "@/src/infra/repository/ticket/ticket.drizzle-repository";
 import { EditEventUseCase } from "@/src/usecase/event/edit-event.usecase";
 import { PurchaseTicketUseCase } from "@/src/usecase/ticket/purchase-ticket.usecase";
+import { SettleTicketUseCase } from "@/src/usecase/ticket/settle-ticket.usecase";
 import { newEventDetails } from "../fixtures/events";
 import { CARDS, partnerBuyer, showcaseBuyer } from "../fixtures/tickets";
 import { createTestDatabase } from "./test-database";
@@ -22,6 +24,7 @@ const ACCOUNT = AccountId.generate().value;
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let purchase: PurchaseTicketUseCase;
 let edit: EditEventUseCase;
+let settle: SettleTicketUseCase;
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -29,9 +32,13 @@ beforeAll(async () => {
   const unitOfWork = new DrizzleUnitOfWork(db);
   const eventRepository = new EventDrizzleRepository(db);
   const ticketRepository = new TicketDrizzleRepository(db);
-  purchase = new PurchaseTicketUseCase(unitOfWork, eventRepository, ticketRepository, {
-    requestCharge: async () => {},
-  });
+  purchase = new PurchaseTicketUseCase(
+    unitOfWork,
+    eventRepository,
+    ticketRepository,
+    new SimulatedPaymentGateway(db, { fastMs: 0, slowMs: 0 }),
+  );
+  settle = new SettleTicketUseCase(unitOfWork, eventRepository, ticketRepository);
   edit = new EditEventUseCase(unitOfWork, eventRepository, ticketRepository);
   await db.insert(accounts).values({
     id: ACCOUNT,
@@ -100,5 +107,33 @@ describe("operacoes simultaneas no mesmo evento", () => {
       and(eq(tickets.eventId, id), inArray(tickets.status, ["pending", "confirmed"])),
     );
     expect(occupied).toBe(capacity);
+  });
+
+  it("resposta simultanea repetida muda o ingresso uma vez", async () => {
+    const { db } = database;
+    // Conta no próprio banco cada mudança de estado.
+    await db.execute(sql`create table status_changes (ticket_id uuid, status text)`);
+    await db.execute(sql`
+      create function log_status_change() returns trigger language plpgsql as $$
+      begin
+        insert into status_changes values (new.id, new.status);
+        return new;
+      end $$`);
+    await db.execute(sql`
+      create trigger log_status_change after update on tickets
+      for each row execute function log_status_change()`);
+
+    const { id } = await newEvent(5);
+    const { ticketId } = await buy(id, 0);
+    // Metade das respostas contradiz a outra: vale só a primeira.
+    await Promise.all(
+      Array.from({ length: 10 }, (_, index) =>
+        settle.execute({ ticketId, approved: index % 2 === 0 }),
+      ),
+    );
+    const { rows } = await db.execute(sql`select * from status_changes`);
+    const [ticket] = await db.select().from(tickets).where(eq(tickets.id, ticketId));
+    expect(rows).toEqual([{ ticket_id: ticketId, status: ticket.status }]);
+    expect(["confirmed", "declined"]).toContain(ticket.status);
   });
 });

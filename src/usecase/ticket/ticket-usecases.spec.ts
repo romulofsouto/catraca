@@ -1,18 +1,19 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AccountId } from "@/src/domain/account/account-id.vo";
 import { InvalidEmailError } from "@/src/domain/account/errors";
-import { Event } from "@/src/domain/event/event.entity";
-import type { EventStatusName } from "@/src/domain/event/event-status.vo";
-import { EventId } from "@/src/domain/event/event-id.vo";
 import { EventNotAvailableError } from "@/src/domain/event/errors";
+import { EventId } from "@/src/domain/event/event-id.vo";
+import type { EventStatusName } from "@/src/domain/event/event-status.vo";
+import { Event } from "@/src/domain/event/event.entity";
 import { InvalidCardNumberError, SoldOutError } from "@/src/domain/ticket/errors";
+import { Ticket } from "@/src/domain/ticket/ticket.entity";
 import { InMemoryUnitOfWork } from "@/src/infra/persistence/in-memory-unit-of-work";
 import { EventInMemoryRepository } from "@/src/infra/repository/event/event.in-memory-repository";
 import { TicketInMemoryRepository } from "@/src/infra/repository/ticket/ticket.in-memory-repository";
 import { newEventDetails } from "@/tests/fixtures/events";
 import { CARDS, newTicketProps, partnerBuyer, showcaseBuyer } from "@/tests/fixtures/tickets";
-import { Ticket } from "@/src/domain/ticket/ticket.entity";
 import { PurchaseTicketUseCase } from "./purchase-ticket.usecase";
+import { SettleTicketUseCase } from "./settle-ticket.usecase";
 
 const buyer = showcaseBuyer(AccountId.generate().value);
 const cardNumber = CARDS.approvedFast;
@@ -123,5 +124,37 @@ describe("comprar", () => {
     await expect(purchase.execute({ eventId, cardNumber, buyer })).resolves.toMatchObject({
       status: "pending",
     });
+  });
+});
+
+describe("liquidar", () => {
+  let settle: SettleTicketUseCase;
+
+  beforeEach(() => {
+    settle = new SettleTicketUseCase(new InMemoryUnitOfWork(), events, tickets);
+  });
+
+  it("confirma ou recusa um pendente, e a recusa libera a vaga", async () => {
+    const eventId = await saveEvent({ capacity: 1 });
+    const declined = await purchase.execute({ eventId, cardNumber, buyer });
+    await settle.execute({ ticketId: declined.ticketId, approved: false });
+    expect(tickets.items.get(declined.ticketId)?.status).toBe("declined");
+
+    const approved = await purchase.execute({ eventId, cardNumber, buyer });
+    await settle.execute({ ticketId: approved.ticketId, approved: true });
+    expect(tickets.items.get(approved.ticketId)?.status).toBe("confirmed");
+  });
+
+  it("ignora resposta repetida, atrasada ou sem ingresso", async () => {
+    const eventId = await saveEvent();
+    for (const status of ["confirmed", "declined", "cancelled", "refunded"]) {
+      const ticket = Ticket.restore({ ...newTicketProps(eventId), status });
+      await tickets.save(ticket);
+      for (const approved of [true, false]) await settle.execute({ ticketId: ticket.id, approved });
+      expect(ticket.status).toBe(status);
+    }
+    for (const ticketId of [EventId.generate().value, "abc"]) {
+      await expect(settle.execute({ ticketId, approved: true })).resolves.toBeUndefined();
+    }
   });
 });

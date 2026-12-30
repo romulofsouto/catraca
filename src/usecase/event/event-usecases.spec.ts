@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AccountId } from "@/src/domain/account/account-id.vo";
-import { Event } from "@/src/domain/event/event.entity";
-import { Ticket } from "@/src/domain/ticket/ticket.entity";
 import {
   EventCapacityBelowOccupiedError,
   EventNotAvailableError,
   EventNotFoundError,
   InvalidEventError,
 } from "@/src/domain/event/errors";
+import { Event } from "@/src/domain/event/event.entity";
+import { Ticket } from "@/src/domain/ticket/ticket.entity";
 import { InMemoryUnitOfWork } from "@/src/infra/persistence/in-memory-unit-of-work";
 import { EventInMemoryQueries } from "@/src/infra/queries/event/event.in-memory-queries";
 import { EventInMemoryRepository } from "@/src/infra/repository/event/event.in-memory-repository";

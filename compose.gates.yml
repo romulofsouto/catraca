@@ -27,6 +27,9 @@ services:
     init: true
     environment:
       DATABASE_URL: postgresql://catraca:catraca@db:5432/catraca_e2e
+      # Respostas do gateway simulado mais rápidas. O produto usa os tempos do PRD.
+      GATEWAY_FAST_DELAY_MS: "500"
+      GATEWAY_SLOW_DELAY_MS: "10000"
     depends_on:
       db:
         condition: service_healthy
