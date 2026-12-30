@@ -13,6 +13,7 @@ import {
 } from "@/src/domain/event/errors";
 import type { EventDetailsInput } from "@/src/usecase/event/event-details";
 import { parseLocalDateTime, toLocalDateTime } from "./date-time";
+import { toStateRefusal } from "./event-state";
 import { readText } from "./form-data";
 import { parsePrice, toPriceText } from "./money";
 
@@ -25,6 +26,8 @@ export type EventFormState = {
   values: EventFormValues;
   fieldErrors: Partial<EventFormValues>;
   saved: boolean;
+  /** O evento foi cancelado e não aceita mais edição. */
+  refusal: string | null;
 };
 
 export const EMPTY_EVENT_VALUES: EventFormValues = {
@@ -100,9 +103,11 @@ function toFieldErrors(error: unknown): EventFormState["fieldErrors"] | null {
   return null;
 }
 
-/** Traduz os erros de campo conhecidos; qualquer outro segue adiante. */
+/** Traduz a recusa de um evento cancelado e os erros de campo; qualquer outro segue adiante. */
 export function toEventFormState(error: unknown, values: EventFormValues): EventFormState {
+  const refusal = toStateRefusal(error);
+  if (refusal) return { values, fieldErrors: {}, saved: false, refusal };
   const fieldErrors = toFieldErrors(error);
   if (!fieldErrors) throw error;
-  return { values, fieldErrors, saved: false };
+  return { values, fieldErrors, saved: false, refusal: null };
 }

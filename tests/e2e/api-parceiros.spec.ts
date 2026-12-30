@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { Client } from "pg";
 import { newEmail, ORGANIZER_A, PARTICIPANT } from "../fixtures/accounts";
 import type { EventForm } from "../fixtures/events";
 import { newPurchaseBody, PARTNER_KEY, partnerHeaders } from "../fixtures/partner";
 import { CARDS } from "../fixtures/tickets";
-import { createEvent, fillEvent, logIn, publishEvent } from "./support";
+import { createEvent, fillEvent, logIn, publishEvent, query, ticketsOf } from "./support";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const EVENTS = "/api/partner/events";
@@ -59,29 +58,6 @@ async function ticketStatus(id: string) {
   expect(status).toBe(200);
   return (body as Purchase).status;
 }
-
-/** Só para o que nenhuma tela ou rota mostra ou faz. */
-async function query<Row>(statement: string, values: unknown[]): Promise<Row[]> {
-  const client = new Client({ connectionString: process.env.E2E_DATABASE_URL });
-  await client.connect();
-  try {
-    return (await client.query(statement, values)).rows as Row[];
-  } finally {
-    await client.end();
-  }
-}
-
-type TicketRow = {
-  id: string;
-  code: string;
-  channel: string;
-  account_id: string | null;
-  buyer_email: string | null;
-  status: string;
-  price_paid_cents: number;
-};
-const ticketsOf = (eventId: string) =>
-  query<TicketRow>("select * from tickets where event_id = $1 order by purchased_at", [eventId]);
 
 /** Evento publicado; quem usa já entrou como organizador. */
 async function publishedEvent(page: Page, changes: Partial<EventForm> = {}) {
