@@ -48,3 +48,10 @@ export async function requireOrganizer(returnTo: string): Promise<CurrentAccount
   if (account.role !== "organizer") forbidden();
   return account;
 }
+
+/** Chame em toda página e em toda server action que só participantes podem usar. */
+export async function requireParticipant(returnTo: string): Promise<CurrentAccount> {
+  const account = await requireAccount(returnTo);
+  if (account.role !== "participant") forbidden();
+  return account;
+}

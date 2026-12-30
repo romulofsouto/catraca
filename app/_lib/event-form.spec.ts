@@ -5,10 +5,10 @@ import { newEventDetails, newEventForm, type EventForm } from "@/tests/fixtures/
 import { readEventForm, toEventDetails, toEventFormState, toEventFormValues } from "./event-form";
 
 /** Faz o caminho do formulário: texto, regras do domínio e mensagens. */
-function submit(changes: Partial<EventForm>) {
+function submit(changes: Partial<EventForm>, occupiedSeats = 0) {
   const values = { ...newEventForm(), ...changes };
   try {
-    parseEventDetails(toEventDetails(values));
+    parseEventDetails(toEventDetails(values), occupiedSeats);
   } catch (error) {
     return toEventFormState(error, values);
   }
@@ -53,6 +53,16 @@ describe("mensagens de cada campo", () => {
       "capacity",
       "price",
     ]);
+  });
+
+  it("lotacao abaixo das vagas ocupadas mostra o numero, junto com os outros campos", () => {
+    const state = submit({ capacity: "36", price: "0" }, 37);
+    expect(state?.fieldErrors).toEqual({
+      capacity: "A lotação não pode ser menor que as vagas ocupadas (37)",
+      price: "O preço deve ser maior que zero",
+    });
+    expect(state?.values.capacity).toBe("36");
+    expect(submit({ capacity: "37" }, 37)).toBeNull();
   });
 
   it("outros erros seguem adiante", () => {

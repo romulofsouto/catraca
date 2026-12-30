@@ -1,4 +1,5 @@
 import {
+  EventCapacityBelowOccupiedError,
   EventCapacityTooLargeError,
   EventLocationTooLongError,
   EventNameTooLongError,
@@ -83,6 +84,11 @@ function toFieldErrors(error: unknown): EventFormState["fieldErrors"] | null {
   }
   if (error instanceof EventCapacityTooLargeError) {
     return { capacity: "A lotação deve ser de no máximo 100.000" };
+  }
+  if (error instanceof EventCapacityBelowOccupiedError) {
+    return {
+      capacity: `A lotação não pode ser menor que as vagas ocupadas (${error.occupiedSeats})`,
+    };
   }
   if (error instanceof InvalidEventPriceError) return { price: "O preço deve ser maior que zero" };
   if (error instanceof EventPriceTooLargeError) {

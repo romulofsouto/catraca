@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import {
   readEventForm,
@@ -10,14 +9,10 @@ import {
   type EventFormState,
 } from "@/app/_lib/event-form";
 import { readText } from "@/app/_lib/form-data";
+import { refreshPages } from "@/app/_lib/refresh-pages";
 import { requireOrganizer } from "@/app/_lib/session";
 import { EventNotFoundError } from "@/src/domain/event/errors";
 import { getDependencies } from "@/src/main";
-
-/** Renova a página atual e descarta as que o navegador guardou, como a vitrine e a lista. */
-function refreshPages(): void {
-  revalidatePath("/", "layout");
-}
 
 export async function createEvent(
   _previous: EventFormState,

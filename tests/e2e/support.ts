@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import { SEED_PASSWORD } from "../fixtures/accounts";
 import { newEventForm, type EventForm } from "../fixtures/events";
 
@@ -56,22 +56,66 @@ export async function publishEvent(page: Page) {
   await page.getByText("Evento publicado").waitFor();
 }
 
-/** Nenhuma rolagem horizontal, e todo controle inteiro dentro da tela. */
+/** Cookie de uma sessão aberta em outro navegador. */
+export async function sessionOf(browser: Browser, account: { name: string; email: string }) {
+  const context = await browser.newContext();
+  await logIn(await context.newPage(), account);
+  const [{ name, value }] = await context.cookies();
+  await context.close();
+  return `${name}=${value}`;
+}
+
+/** Guarda a requisição que o clique faria, sem deixá-la chegar ao servidor. */
+export async function captureAction(page: Page, path: string, submit: () => Promise<void>) {
+  const captured = Promise.withResolvers<{
+    url: string;
+    headers: Record<string, string>;
+    data: Buffer;
+  }>();
+  await page.route(`**${path}`, async (route) => {
+    const request = route.request();
+    if (request.method() !== "POST") return route.continue();
+    const { cookie, "content-length": length, ...headers } = await request.allHeaders();
+    expect(cookie).toContain("catraca_session=");
+    expect(length).not.toBe("0");
+    captured.resolve({
+      url: request.url(),
+      headers: Object.fromEntries(
+        Object.entries(headers).filter(([name]) => !name.startsWith(":")),
+      ),
+      data: request.postDataBuffer()!,
+    });
+    await route.abort();
+  });
+  await submit();
+  const result = await captured.promise;
+  await page.unroute(`**${path}`);
+  return result;
+}
+
+/** Nenhuma rolagem horizontal, e todo controle inteiro dentro da tela, no estado atual da página. */
+export async function expectNoOverflow(page: Page, width: number, label: string) {
+  await page.setViewportSize({ width, height: 800 });
+  const { scroll, client } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+  }));
+  expect(scroll, `${label} em ${width}px`).toBeLessThanOrEqual(client);
+
+  const controls = page.locator("a, button, input:not([type=hidden]), .codigo-ingresso");
+  for (const control of await controls.all()) {
+    const box = await control.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+  }
+}
+
+/** Abre a página nas duas larguras e confere cada uma. */
 export async function expectFits(page: Page, path: string) {
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(path);
-    const { scroll, client } = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
-    expect(scroll, `${path} em ${width}px`).toBeLessThanOrEqual(client);
-
-    for (const control of await page.locator("a, button, input:not([type=hidden])").all()) {
-      const box = await control.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-    }
+    await expectNoOverflow(page, width, path);
   }
 }
