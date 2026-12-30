@@ -10,6 +10,7 @@ O produto está em construção. O andamento de cada feature está em [prd_progr
 | --- | --- |
 | Enunciado do desafio e checklist de aprovação | [desafio.md](desafio.md) |
 | PRD: features, dependências, waves e critérios de aceite | [docs/PRD.md](docs/PRD.md) |
+| F01, plataforma, contas e acesso: spec, plano e contrato | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
 | Design system: tokens, componentes, textos e telas de referência | [design-system/](design-system/README.md) |
