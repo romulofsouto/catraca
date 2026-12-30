@@ -40,6 +40,8 @@ Cada worktree tem projeto do Compose e porta próprios. Na primeira vez que `up`
 | Spec, plano, contrato e relatórios da F01 | `docs/F01-platform-accounts-and-access/` |
 | Spec, plano, contrato e relatório da F02 | `docs/F02-event-management-and-showcase/` |
 | Spec, plano, contrato e relatórios da F03 | `docs/F03-ticket-purchase-and-payment-gateway/` |
+| Spec, plano e contrato da F04 | `docs/F04-my-tickets/` |
+| Spec, plano e contrato da F05 | `docs/F05-partner-api/` |
 | Arquivo de estado das features | `prd_progress.json` |
 | Design system: tokens, componentes, textos e telas | `design-system/` |
 | Páginas, server actions e route handlers | `app/` |

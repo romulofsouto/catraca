@@ -48,6 +48,8 @@ Chave de parceiro: `catraca-parceiro-local`.
 | F01, plataforma, contas e acesso: spec, plano, contrato e relatórios | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
 | F02, gestão de eventos e vitrine: spec, plano, contrato e relatório | [docs/F02-event-management-and-showcase/](docs/F02-event-management-and-showcase/) |
 | F03, compra de ingressos e gateway de pagamento: spec, plano, contrato e relatórios | [docs/F03-ticket-purchase-and-payment-gateway/](docs/F03-ticket-purchase-and-payment-gateway/) |
+| F04, meus ingressos: spec, plano e contrato | [docs/F04-my-tickets/](docs/F04-my-tickets/) |
+| F05, API de parceiros: spec, plano e contrato | [docs/F05-partner-api/](docs/F05-partner-api/) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
 | Design system: tokens, componentes, textos e telas de referência | [design-system/](design-system/README.md) |
