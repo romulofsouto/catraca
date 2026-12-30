@@ -1,6 +1,7 @@
 import type { AccountRoleName } from "@/src/domain/account/account-role.vo";
 
 const ORGANIZER_AREA = "/organizador";
+const PARTICIPANT_LIST = "/meus-ingressos";
 const LOGIN_PATH = "/entrar";
 // Só serve para resolver caminhos; nunca é acessado.
 const BASE = "http://catraca.invalid";
@@ -23,14 +24,18 @@ export function homeOf(role: AccountRoleName): string {
   return role === "organizer" ? ORGANIZER_AREA : "/";
 }
 
+function isInside(pathname: string, area: string): boolean {
+  return pathname === area || pathname.startsWith(`${area}/`);
+}
+
 /** Página aberta depois de entrar: a que exigiu login, se for permitida, ou a inicial do papel. */
 export function destinationAfterLogin(role: AccountRoleName, voltar: unknown): string {
   const path = parseReturnPath(voltar);
   if (!path) return homeOf(role);
 
   const { pathname } = new URL(path, BASE);
-  const inOrganizerArea = pathname === ORGANIZER_AREA || pathname.startsWith(`${ORGANIZER_AREA}/`);
-  return inOrganizerArea && role !== "organizer" ? homeOf(role) : path;
+  const refusedArea = role === "organizer" ? PARTICIPANT_LIST : ORGANIZER_AREA;
+  return isInside(pathname, refusedArea) ? homeOf(role) : path;
 }
 
 /** Acrescenta `voltar` a `/entrar` ou `/criar-conta`, mantendo as barras legíveis. */

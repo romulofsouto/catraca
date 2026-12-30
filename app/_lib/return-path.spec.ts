@@ -36,8 +36,17 @@ describe("destinationAfterLogin", () => {
     },
   );
 
-  it("um caminho que so comeca igual nao e da area do organizador", () => {
+  it.each(["/meus-ingressos", "/meus-ingressos?a=1", "/a/../meus-ingressos"])(
+    "voltar ignora a pagina de participantes para organizador: %s",
+    (path) => {
+      expect(destinationAfterLogin("organizer", path)).toBe("/organizador");
+      expect(destinationAfterLogin("participant", path)).toBe(path.replace("/a/..", ""));
+    },
+  );
+
+  it("um caminho que so comeca igual nao e da area do outro papel", () => {
     expect(destinationAfterLogin("participant", "/organizadores")).toBe("/organizadores");
+    expect(destinationAfterLogin("organizer", "/meus-ingressos-x")).toBe("/meus-ingressos-x");
   });
 });
 

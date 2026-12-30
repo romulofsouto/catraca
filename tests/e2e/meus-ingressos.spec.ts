@@ -1,10 +1,12 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { newEmail, ORGANIZER_A, SEED_PASSWORD } from "../fixtures/accounts";
 import { newEventForm, type EventForm } from "../fixtures/events";
 import { CARDS } from "../fixtures/tickets";
 import {
   createEvent,
   expectFits,
+  expectNoOverflow,
+  fillLogin,
   fillSignUp,
   logIn,
   publishEvent,
@@ -16,6 +18,8 @@ const EMPTY = "Você ainda não comprou ingressos";
 const RELOAD_HINT = "Recarregue a página para atualizar.";
 
 const tickets = (page: Page) => page.getByRole("article");
+const headerLink = (page: Page) =>
+  page.getByRole("banner").getByRole("link", { name: "Meus ingressos" });
 const codes = (page: Page) => page.locator(".codigo-ingresso");
 
 /** Evento publicado pela organizadora, em outro navegador. */
@@ -66,7 +70,8 @@ test.describe("lista", () => {
       await newParticipant(page);
       const code = await buy(page, event.publicPath, card);
 
-      await page.goto(LIST);
+      await page.getByRole("link", { name: "Ver meus ingressos" }).click();
+      await expect(page).toHaveURL(LIST);
       await expect(tickets(page)).toHaveCount(1);
       await expect(tickets(page)).toContainText(event.name);
       await expect(tickets(page)).toContainText("sáb., 15 jun. 2030, 21:00");
@@ -117,12 +122,16 @@ test.describe("acesso", () => {
     for (const name of ["Bia Reis", "Caio Melo"]) {
       const account = await newParticipant(page, name);
       accounts.push({ ...account, code: await buy(page, event.publicPath) });
-      await page.goto(LIST);
+      await headerLink(page).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Meus ingressos");
       await expect(codes(page)).toHaveText([accounts.at(-1)!.code]);
       await logOut(page);
     }
     const [first, second] = accounts;
     await logIn(page, first);
+    // Pelo cabeçalho, sem recarregar: o navegador não pode mostrar a lista da conta anterior.
+    await headerLink(page).click();
+    await expect(codes(page)).toHaveText([first.code]);
     const response = await page.goto(LIST);
     await expect(codes(page)).toHaveText([first.code]);
     const body = await response!.text();
@@ -153,6 +162,38 @@ test.describe("acesso", () => {
     expect(organizer.status()).toBe(403);
     expect(await organizer.text()).toContain("Acesso restrito a participantes");
   });
+
+  test("o login volta à lista, mas leva o organizador à área dele", async ({ page, browser }) => {
+    const event = await publishedEvent(browser);
+    const account = await newParticipant(page);
+    const code = await buy(page, event.publicPath);
+    await logOut(page);
+
+    await page.goto(LIST);
+    await expect(page).toHaveURL(`/entrar?voltar=${LIST}`);
+    await fillLogin(page, account.email);
+    await expect(page).toHaveURL(LIST);
+    await expect(codes(page)).toHaveText([code]);
+    await logOut(page);
+
+    await page.goto(LIST);
+    await fillLogin(page, ORGANIZER_A.email);
+    await expect(page).toHaveURL("/organizador");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Meus eventos");
+  });
+
+  test("só o participante tem o link no cabeçalho", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("banner").getByRole("link", { name: "Entrar" })).toBeVisible();
+    await expect(headerLink(page)).toHaveCount(0);
+    await logIn(page, ORGANIZER_A);
+    await page.goto("/");
+    await expect(page.getByRole("banner").getByText(ORGANIZER_A.name)).toBeVisible();
+    await expect(headerLink(page)).toHaveCount(0);
+    await logOut(page);
+    await newParticipant(page);
+    await expect(headerLink(page)).toBeVisible();
+  });
 });
 
 test.describe("aparência", () => {
@@ -164,7 +205,29 @@ test.describe("aparência", () => {
     await expectFits(page, LIST);
     await expect(page.getByText(EMPTY)).toBeVisible();
     await buy(page, event.publicPath);
+    for (const width of [320, 1280]) await expectNoOverflow(page, width, "confirmação");
     await expectFits(page, LIST);
     await expect(tickets(page)).toContainText(event.name);
+  });
+
+  test("a lista funciona só com o teclado", async ({ page }) => {
+    await newParticipant(page);
+    await expect(page).toHaveURL("/");
+    const press = async (key: string, control: Locator) => {
+      await page.keyboard.press(key);
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS("outline-style", "solid");
+      await expect(control).toHaveCSS("outline-width", "3px");
+    };
+    await page.reload();
+    await press("Tab", page.getByRole("link", { name: "Catraca" }));
+    await press("Tab", headerLink(page));
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Meus ingressos");
+
+    await page.getByRole("button", { name: "Sair" }).focus();
+    await press("Tab", page.getByRole("link", { name: "Ver eventos à venda" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/");
   });
 });
