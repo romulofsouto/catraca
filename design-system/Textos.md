@@ -56,6 +56,12 @@ Fora do PRD, aprovados para a lista de ingressos:
 
 Ver meus ingressos · Recarregue a página para atualizar.
 
+## Aprovados na F06
+
+Fora do PRD, aprovados para cancelar eventos:
+
+Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento · Cancelando… · Evento cancelado (mensagem de sucesso)
+
 ## Propostos (não estão no PRD; aprove ou troque)
 
-Código do ingresso · Check-in · Painel · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento
+Código do ingresso · Check-in · Painel

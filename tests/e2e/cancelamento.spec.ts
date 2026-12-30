@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { ORGANIZER_A, ORGANIZER_B, PARTICIPANT } from "../fixtures/accounts";
+import {
+  newEmail,
+  ORGANIZER_A,
+  ORGANIZER_B,
+  PARTICIPANT,
+  SEED_PASSWORD,
+} from "../fixtures/accounts";
 import { newEventForm, type EventForm } from "../fixtures/events";
 import { newPurchaseBody, partnerHeaders } from "../fixtures/partner";
 import { CARDS } from "../fixtures/tickets";
@@ -10,6 +16,7 @@ import {
   createEvent,
   expectNoOverflow,
   fillEvent,
+  fillSignUp,
   logIn,
   publishEvent,
   query,
@@ -287,6 +294,134 @@ test.describe("requisições diretas", () => {
     }
     expect(await eventRow(target.id)).toEqual(event);
     expect(await ticketsOf(target.id)).toEqual(tickets);
+  });
+});
+
+test.describe("efeitos nas outras páginas e na API", () => {
+  test("o cancelamento alcança todos os ingressos e todas as listas", async ({
+    page,
+    browser,
+    request,
+  }) => {
+    test.setTimeout(60_000);
+    // A página da organizadora fica aberta desde antes das vendas.
+    const event = await publishedEvent(page);
+    const participant = await (await browser.newContext()).newPage();
+    await participant.goto("/criar-conta");
+    await fillSignUp(participant, {
+      name: "Bia Reis",
+      email: newEmail(),
+      password: SEED_PASSWORD,
+    });
+    await participant.getByRole("banner").getByText("Bia Reis").waitFor();
+    const buyOnShowcase = async (card: string) => {
+      await participant.goto(`/eventos/${event.id}`);
+      await participant.getByLabel("Número do cartão").fill(card);
+      await participant.getByRole("button", { name: "Comprar", exact: true }).click();
+      return participant.locator(".codigo-ingresso").innerText();
+    };
+    const ticketByCode = async (code: string) =>
+      (await ticketsOf(event.id)).find((ticket) => ticket.code === code)!;
+    const statusByCode = async (code: string) => (await ticketByCode(code)).status;
+
+    const confirmed = await buyOnShowcase(CARDS.approvedFast);
+    const declined = await buyOnShowcase(CARDS.declinedFast);
+    const partnerConfirmed = await buy(event.id, request);
+    for (const [code, answer] of [
+      [confirmed, "confirmed"],
+      [declined, "declined"],
+      [partnerConfirmed.code, "confirmed"],
+    ]) {
+      await expect.poll(() => statusByCode(code), { timeout: 5_000 }).toBe(answer);
+    }
+    const buying = await participant.context().newPage();
+    await buying.goto(`/eventos/${event.id}`);
+    const visitor = await (await browser.newContext()).newPage();
+    await visitor.goto("/");
+    await expect(visitor.getByText(event.name)).toBeVisible();
+
+    // Respostas lentas, para que os dois ainda estejam pendentes no cancelamento.
+    const pending = await buyOnShowcase(CARDS.approvedSlow);
+    const partnerPending = await buy(event.id, request, CARDS.declinedSlow);
+    await participant.goto("/meus-ingressos");
+    const badge = (code: string) =>
+      participant.getByRole("article").filter({ hasText: code }).locator(".selo");
+    await expect(badge(confirmed)).toContainText("confirmado");
+    await expect(badge(pending)).toContainText("pendente");
+    const before = await ticketsOf(event.id);
+
+    await cancelEvent(page);
+    await expectCancelledPage(page);
+
+    const final: Record<string, string> = {
+      [confirmed]: "refunded",
+      [pending]: "cancelled",
+      [declined]: "declined",
+      [partnerConfirmed.code]: "refunded",
+      [partnerPending.code]: "cancelled",
+    };
+    const expected = before.map((ticket) => ({ ...ticket, status: final[ticket.code] }));
+    expect(await ticketsOf(event.id)).toEqual(expected);
+
+    // Participante: a lista mostra os novos estados, e a compra em curso é recusada.
+    await participant.reload();
+    for (const [code, label] of [
+      [confirmed, "estornado"],
+      [pending, "cancelado"],
+      [declined, "recusado"],
+    ]) {
+      await expect(badge(code)).toContainText(label);
+      await expect(participant.getByRole("article").filter({ hasText: code })).toContainText(
+        event.name,
+      );
+    }
+    await buying.getByLabel("Número do cartão").fill(CARDS.approvedFast);
+    await buying.getByRole("button", { name: "Comprar", exact: true }).click();
+    await expect(buying.getByRole("heading", { name: "Evento indisponível" })).toBeVisible();
+
+    // Vitrine, endereço público e lista da organizadora.
+    await visitor.reload();
+    await expect(visitor.getByRole("heading", { name: "Eventos à venda" })).toBeVisible();
+    await expect(visitor.getByText(event.name)).toHaveCount(0);
+    const publicPage = await visitor.goto(`/eventos/${event.id}`);
+    expect(publicPage?.status()).toBe(404);
+    const body = (await publicPage?.text()) ?? "";
+    expect(body).toContain("Evento indisponível");
+    expect(body).not.toContain(event.name);
+    await page.getByRole("banner").getByRole("link", { name: "Meus eventos" }).click();
+    const item = page.getByRole("main").getByRole("link").filter({ hasText: event.name });
+    await expect(item).toContainText("Cancelado");
+
+    // API de parceiros.
+    const headers = partnerHeaders();
+    const listed = await (await request.get("/api/partner/events", { headers })).json();
+    expect(listed.map(({ id }: { id: string }) => id)).not.toContain(event.id);
+    const refused = await request.post(`/api/partner/events/${event.id}/purchases`, {
+      headers,
+      data: newPurchaseBody(),
+    });
+    expect(refused.status()).toBe(404);
+    expect(await refused.json()).toEqual({ error: "event_not_available" });
+    for (const [{ ticketId, code }, status] of [
+      [partnerConfirmed, "refunded"],
+      [partnerPending, "cancelled"],
+    ] as const) {
+      const response = await request.get(`/api/partner/tickets/${ticketId}`, { headers });
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ code, status });
+    }
+
+    // As respostas lentas do gateway chegam depois e não mudam nada.
+    const unanswered = async () =>
+      (
+        await query(
+          `select 1 from simulated_charges join tickets on tickets.id = ticket_id
+           where event_id = $1 and answered_at is null`,
+          [event.id],
+        )
+      ).length;
+    await expect.poll(unanswered, { timeout: 20_000 }).toBe(0);
+    expect(await ticketsOf(event.id)).toEqual(expected);
   });
 });
 
