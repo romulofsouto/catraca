@@ -411,7 +411,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 ### 2. Produto
 
 - [ ] **PRO-01** Rascunho fica fora da vitrine e da listagem da API; publicado aparece (R02).
-- [ ] **PRO-02** Data de início no passado é rejeitada, ao criar e ao editar (R01).
+- [x] **PRO-02** Data de início no passado é rejeitada, ao criar e ao editar (R01). _(2026-12-30: criação e edição com a data de ontem recusadas, sem gravar, UI-CREATE-02 e UI-EDIT-03)_
 - [ ] **PRO-03** Reduzir a lotação abaixo das vagas ocupadas é rejeitado, e aumentar é aceito (R03).
 - [ ] **PRO-04** A compra pela vitrine nasce pendente, fica confirmada em até 5 segundos com o cartão final 0001 e aparece em "Meus ingressos" com evento, status e código (R06, R08, R09).
 - [ ] **PRO-05** Compra pendente ocupa vaga até a resposta do gateway, e a recusa libera a vaga (R05, R06, R08).
@@ -422,8 +422,8 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [ ] **PRO-10** O evento cancelado sai da vitrine e da API, recusa compras pela API (`404` com `event_not_available`) e não pode ser editado (R11).
 - [ ] **PRO-11** Após o cancelamento, confirmados ficam estornados e pendentes ficam cancelados em até 10 segundos, e continuam assim depois que o gateway responde (R11).
 - [ ] **PRO-12** Cada número do painel bate com o estado dos ingressos (R12).
-- [ ] **PRO-13** Um organizador não vê dados de evento de outro, nem pela lista nem pelo endereço direto; participante e visitante não acessam a área de organizador (R13).
-- [ ] **PRO-14** Nome, local, lotação (inteiro, mínimo 1) e preço (maior que zero) são validados (R01).
+- [x] **PRO-13** Um organizador não vê dados de evento de outro, nem pela lista nem pelo endereço direto; participante e visitante não acessam a área de organizador (R13). _(2026-12-30: organizador B recebe 404 sem dados e não vê o evento na lista, participante recebe 403 e visitante vai ao login, API-ISOLATION-01 a 07 e API-ACCESS-01 a 05)_
+- [x] **PRO-14** Nome, local, lotação (inteiro, mínimo 1) e preço (maior que zero) são validados (R01). _(2026-12-30: campos vazios, lotação 0 e 1,5 e preço 0 e negativo recusados, sem gravar, UI-CREATE-03, UI-CREATE-04 e UI-EDIT-04)_
 - [ ] **PRO-15** Cada evento tem página de gestão com URL própria, com edição, publicação, cancelamento, check-in e painel (R04).
 - [x] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai. _(2026-12-30: cadastro, saída e nova entrada pelo navegador, UI-SIGNUP-01 e E2E-ACCOUNT-01)_
 - [ ] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos.

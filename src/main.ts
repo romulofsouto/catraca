@@ -2,11 +2,21 @@ import type { Pool } from "pg";
 import { getEnv } from "@/src/config/env";
 import { ScryptPasswordHasherGateway } from "@/src/infra/gateway/scrypt-password-hasher.gateway";
 import { createDatabase, createPool, isDatabaseReady } from "@/src/infra/persistence/database";
+import { DrizzleUnitOfWork } from "@/src/infra/persistence/drizzle-unit-of-work";
+import { EventDrizzleQueries } from "@/src/infra/queries/event/event.drizzle-queries";
 import { SessionDrizzleQueries } from "@/src/infra/queries/session/session.drizzle-queries";
 import { AccountDrizzleRepository } from "@/src/infra/repository/account/account.drizzle-repository";
+import { EventDrizzleRepository } from "@/src/infra/repository/event/event.drizzle-repository";
 import { SessionDrizzleRepository } from "@/src/infra/repository/session/session.drizzle-repository";
 import { AuthenticateAccountUseCase } from "@/src/usecase/account/authenticate-account.usecase";
 import { RegisterAccountUseCase } from "@/src/usecase/account/register-account.usecase";
+import { CreateEventUseCase } from "@/src/usecase/event/create-event.usecase";
+import { EditEventUseCase } from "@/src/usecase/event/edit-event.usecase";
+import { GetEventOnSaleUseCase } from "@/src/usecase/event/get-event-on-sale.usecase";
+import { GetManagedEventUseCase } from "@/src/usecase/event/get-managed-event.usecase";
+import { ListEventsOnSaleUseCase } from "@/src/usecase/event/list-events-on-sale.usecase";
+import { ListOwnedEventsUseCase } from "@/src/usecase/event/list-owned-events.usecase";
+import { PublishEventUseCase } from "@/src/usecase/event/publish-event.usecase";
 import { EndSessionUseCase } from "@/src/usecase/session/end-session.usecase";
 import { GetCurrentAccountUseCase } from "@/src/usecase/session/get-current-account.usecase";
 
@@ -23,6 +33,9 @@ function build() {
   const accounts = new AccountDrizzleRepository(db);
   const sessions = new SessionDrizzleRepository(db);
   const passwordHasher = new ScryptPasswordHasherGateway();
+  const unitOfWork = new DrizzleUnitOfWork(db);
+  const events = new EventDrizzleRepository(db);
+  const eventQueries = new EventDrizzleQueries(db);
 
   return {
     isDatabaseReady: () => isDatabaseReady(db),
@@ -30,6 +43,13 @@ function build() {
     authenticateAccount: new AuthenticateAccountUseCase(accounts, sessions, passwordHasher),
     getCurrentAccount: new GetCurrentAccountUseCase(new SessionDrizzleQueries(db)),
     endSession: new EndSessionUseCase(sessions),
+    createEvent: new CreateEventUseCase(events),
+    editEvent: new EditEventUseCase(unitOfWork, events),
+    publishEvent: new PublishEventUseCase(unitOfWork, events),
+    listOwnedEvents: new ListOwnedEventsUseCase(eventQueries),
+    getManagedEvent: new GetManagedEventUseCase(eventQueries),
+    listEventsOnSale: new ListEventsOnSaleUseCase(eventQueries),
+    getEventOnSale: new GetEventOnSaleUseCase(eventQueries),
   };
 }
 

@@ -2,15 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { toAccountFormState, type AccountFormState } from "@/app/_lib/account-form";
+import { readText } from "@/app/_lib/form-data";
 import { destinationAfterLogin } from "@/app/_lib/return-path";
 import { readSessionToken, removeSessionCookie, writeSessionCookie } from "@/app/_lib/session";
 import { getDependencies } from "@/src/main";
-
-/** Campo ausente ou enviado como arquivo vale como vazio. */
-function readText(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
 
 export async function signUp(
   _previous: AccountFormState,

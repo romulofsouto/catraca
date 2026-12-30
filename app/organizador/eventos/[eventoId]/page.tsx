@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { editEvent } from "@/app/_actions/event-actions";
+import { BotaoEnvio } from "@/app/_components/botao-envio";
+import { FormularioEvento } from "@/app/_components/formulario-evento";
+import { PublicarEvento } from "@/app/_components/publicar-evento";
+import { SeloEvento } from "@/app/_components/selo-evento";
+import { toEventFormValues } from "@/app/_lib/event-form";
+import { requireOrganizer } from "@/app/_lib/session";
+import { EventNotFoundError } from "@/src/domain/event/errors";
+import { getDependencies } from "@/src/main";
+
+// Título fixo: uma página recusada nunca leva o nome do evento.
+export const metadata: Metadata = { title: "Gerenciar evento" };
+
+async function getEvent(actorId: string, eventId: string) {
+  try {
+    return await getDependencies().getManagedEvent.execute({ actorId, eventId });
+  } catch (error) {
+    if (error instanceof EventNotFoundError) notFound();
+    throw error;
+  }
+}
+
+export default async function GerenciarEventoPage({
+  params,
+}: PageProps<"/organizador/eventos/[eventoId]">) {
+  const { eventoId } = await params;
+  const { id: actorId } = await requireOrganizer(`/organizador/eventos/${eventoId}`);
+  const event = await getEvent(actorId, eventoId);
+  return (
+    <main className="pagina">
+      <div className="cab">
+        <div className="pilha junta">
+          <h1 className="titulo-1">{event.name}</h1>
+          <SeloEvento status={event.status} />
+        </div>
+        <PublicarEvento eventId={event.id} rascunho={event.status === "draft"} />
+      </div>
+      <div className="grade lado">
+        <FormularioEvento
+          action={editEvent}
+          values={toEventFormValues(event)}
+          eventId={event.id}
+          titulo="Dados do evento"
+        >
+          <BotaoEnvio className="btn sec" enviando="Salvando…">
+            Salvar alterações
+          </BotaoEnvio>
+        </FormularioEvento>
+      </div>
+    </main>
+  );
+}
