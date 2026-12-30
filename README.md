@@ -47,7 +47,7 @@ Chave de parceiro: `catraca-parceiro-local`.
 | PRD: features, dependências, waves e critérios de aceite | [docs/PRD.md](docs/PRD.md) |
 | F01, plataforma, contas e acesso: spec, plano, contrato e relatórios | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
 | F02, gestão de eventos e vitrine: spec, plano, contrato e relatório | [docs/F02-event-management-and-showcase/](docs/F02-event-management-and-showcase/) |
-| F03, compra de ingressos e gateway de pagamento: spec, plano e contrato | [docs/F03-ticket-purchase-and-payment-gateway/](docs/F03-ticket-purchase-and-payment-gateway/) |
+| F03, compra de ingressos e gateway de pagamento: spec, plano, contrato e relatórios | [docs/F03-ticket-purchase-and-payment-gateway/](docs/F03-ticket-purchase-and-payment-gateway/) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
 | Design system: tokens, componentes, textos e telas de referência | [design-system/](design-system/README.md) |
@@ -63,6 +63,18 @@ Chave de parceiro: `catraca-parceiro-local`.
 
 - **Sessão no banco:** o navegador recebe um código aleatório em um cookie `HttpOnly`, e o banco guarda só o hash dele. Sair apaga a sessão, então uma cópia do cookie deixa de valer.
 - **Senhas:** guardadas com `scrypt` e um salt por conta.
+
+### Lotação sob compras simultâneas (R07)
+
+- **Uma operação por vez em cada evento:** a compra trava a linha do evento no banco (`SELECT ... FOR UPDATE`), conta as vagas ocupadas e só então cria o ingresso, tudo na mesma transação. Compras do mesmo evento esperam a vez; as de eventos diferentes não se atrapalham.
+- **Mesma trava na edição:** a mudança de lotação e a resposta do gateway seguem a mesma ordem, então a lotação nunca fica abaixo das vagas ocupadas.
+
+### Resposta assíncrona do gateway
+
+- **Resposta agendada no banco:** a compra grava, na mesma transação do ingresso, o resultado e a hora da resposta, e responde sem esperar. São 3 segundos para os cartões rápidos e 33 para os lentos.
+- **Rotina no próprio servidor:** a cada meio segundo, ela entrega as respostas vencidas. Como tudo está no banco, um reinício não perde ingressos pendentes, e não é preciso outro container.
+- **Resposta repetida:** só um ingresso pendente muda de estado; as outras respostas são ignoradas.
+- **Cartão:** o número completo não é gravado no banco nem nos logs.
 
 ### Isolamento da avaliação
 

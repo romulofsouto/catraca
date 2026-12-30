@@ -403,7 +403,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **AMB-02** Depois de derrubar, subir de novo funciona sem erro, inclusive na seed. _(2026-12-30: `npm run up` após `npm run down`, contas da seed entram, CLI-LIFECYCLE-04)_
 - [x] **AMB-03** O comando de derrubar encerra tudo: nenhuma porta do produto responde e nenhum container do projeto continua rodando. _(2026-12-30: porta 3000 recusa conexão e nenhum container do projeto roda, CLI-LIFECYCLE-03)_
 - [ ] **AMB-04** O comando de gates passa na `main` e roda testes automatizados.
-- [ ] **AMB-05** O produto sobe e vende no modo simulado, sem nenhuma chave de pagamento.
+- [x] **AMB-05** O produto sobe e vende no modo simulado, sem nenhuma chave de pagamento. _(2026-12-30: clone limpo, sem `.env` nem chave de pagamento, com compras confirmadas, WRK-SETTLEMENT-01 da F03)_
 - [x] **AMB-06** O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o `CLAUDE.md` aponta para ele. _(2026-12-30: comandos, regras e mapa conferidos, `CLAUDE.md` aponta para `AGENTS.md`, CLI-INSTRUCTIONS-01)_
 - [x] **AMB-07** A seed cria dois organizadores e um participante e pode rodar de novo sem erro. _(2026-12-30: seed rodada duas vezes, 2 organizadores e 1 participante no banco, CLI-SEED-01)_
 - [ ] **AMB-08** A máquina só precisa de Docker, Git e Node.js LTS; qualquer outro runtime roda em container.
@@ -412,9 +412,9 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 - [ ] **PRO-01** Rascunho fica fora da vitrine e da listagem da API; publicado aparece (R02).
 - [x] **PRO-02** Data de início no passado é rejeitada, ao criar e ao editar (R01). _(2026-12-30: criação e edição com a data de ontem recusadas, sem gravar, UI-CREATE-02 e UI-EDIT-03)_
-- [ ] **PRO-03** Reduzir a lotação abaixo das vagas ocupadas é rejeitado, e aumentar é aceito (R03).
+- [x] **PRO-03** Reduzir a lotação abaixo das vagas ocupadas é rejeitado, e aumentar é aceito (R03). _(2026-12-30: com 3 vagas ocupadas, lotação 2 recusada, 3 e 10 aceitas, UI-CAPACITY-01 a 03)_
 - [ ] **PRO-04** A compra pela vitrine nasce pendente, fica confirmada em até 5 segundos com o cartão final 0001 e aparece em "Meus ingressos" com evento, status e código (R06, R08, R09).
-- [ ] **PRO-05** Compra pendente ocupa vaga até a resposta do gateway, e a recusa libera a vaga (R05, R06, R08).
+- [x] **PRO-05** Compra pendente ocupa vaga até a resposta do gateway, e a recusa libera a vaga (R05, R06, R08). _(2026-12-30: com lotação 1, evento esgotado aos 29 s com o cartão 0004 pendente e à venda de novo após a recusa, E2E-RELEASE-01 e 02)_
 - [ ] **PRO-06** Sem vaga, a vitrine exibe `Ingressos esgotados` e a API responde `409` com `sold_out` (R07).
 - [ ] **PRO-07** Em duas rodadas, cada uma em evento novo com lotação 5, 30 compras simultâneas resultam em exatamente 5 respostas `202` e 25 `409` (R07).
 - [ ] **PRO-08** A receita usa o preço vigente em cada compra (R03, R12).
@@ -426,7 +426,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **PRO-14** Nome, local, lotação (inteiro, mínimo 1) e preço (maior que zero) são validados (R01). _(2026-12-30: campos vazios, lotação 0 e 1,5 e preço 0 e negativo recusados, sem gravar, UI-CREATE-03, UI-CREATE-04 e UI-EDIT-04)_
 - [ ] **PRO-15** Cada evento tem página de gestão com URL própria, com edição, publicação, cancelamento, check-in e painel (R04).
 - [x] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai. _(2026-12-30: cadastro, saída e nova entrada pelo navegador, UI-SIGNUP-01 e E2E-ACCOUNT-01)_
-- [ ] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos.
+- [x] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos. _(2026-12-30: 0001, 0002 e 9999 respondidos entre 3,38 e 3,49 s; 0003 e 0004 em 33,12 s, WRK-SETTLEMENT-01 a 05)_
 - [ ] **PRO-18** Cartão sem 16 dígitos é rejeitado antes de criar o ingresso, na vitrine e na API.
 - [ ] **PRO-19** Evento cancelado não pode ser republicado (R11).
 
@@ -466,7 +466,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [ ] **ENT-05** README, "Endereços": `$WEB` e `$API`.
 - [x] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro. _(2026-12-30: contas e chave no README, iguais às da seed verificada em CLI-SEED-01 e CLI-LIFECYCLE-04)_
 - [ ] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela.
-- [ ] **ENT-08** README, "Decisões": stack e por quê, R07 sob concorrência, resposta assíncrona do gateway e isolamento da avaliação.
+- [x] **ENT-08** README, "Decisões": stack e por quê, R07 sob concorrência, resposta assíncrona do gateway e isolamento da avaliação. _(2026-12-30: stack, R07, gateway e isolamento da avaliação descritos no README e conferidos com o código)_
 
 ### 7. Rodada final: fluxo do avaliador
 
