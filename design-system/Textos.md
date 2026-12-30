@@ -36,12 +36,10 @@ Rótulos do PRD: Criar conta, Entrar, Sair, Novo evento, Publicar, Comprar, Meus
 
 Fora do PRD, aprovados para as telas de conta e de acesso:
 
-Eventos à venda · Ver eventos à venda · Meus eventos · Nome · E-mail · Senha · Não tem conta? · De 8 a 72 caracteres. · Acesso restrito a organizadores · `Informe o nome` · `Informe um e-mail válido` · `A senha deve ter de 8 a 72 caracteres`
+Eventos à venda · Ver eventos à venda · Meus eventos · Nome · E-mail · Senha · Não tem conta? · De 8 a 72 caracteres. · Acesso restrito a organizadores · `Informe o nome` · `Informe um e-mail válido` · `A senha deve ter de 8 a 72 caracteres` · Entrando… · Criando conta…
 
 ## Propostos (não estão no PRD; aprove ou troque)
 
 Entrar para comprar · Ver meus ingressos · Compra registrada. O pagamento está em análise. · Comprando… · 16 dígitos. Pagamento simulado. · Voltar para meus eventos · Criar evento · Dados do evento · Salvar alterações · Alterações salvas · Horário de Brasília · Início · Local · Lotação · Preço (R$) · Número do cartão · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento
 
 Falta no PRD a mensagem para local inválido no formato. Sugestão: `Informe o local`.
-
-Em uso na F01, pela regra do gerúndio de `Usabilidade.md`, e ainda sem aprovação: Entrando… · Criando conta…

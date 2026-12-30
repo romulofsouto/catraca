@@ -4,13 +4,48 @@ Venda de ingressos para eventos pequenos: shows em bar, workshops e meetups. O o
 
 O produto está em construção. O andamento de cada feature está em [prd_progress.json](prd_progress.json).
 
+## Como rodar
+
+A máquina precisa de Docker com Compose, Git e Node.js 24 LTS. Não é preciso instalar pacotes, criar `.env` nem ter chave de pagamento.
+
+```bash
+npm run up      # sobe o produto, com banco, migrações e seed
+npm run down    # encerra tudo e libera a porta; os dados ficam para a próxima subida
+npm run gates   # lint, tipos, build e testes automatizados
+npm run seed    # aplica a seed de novo no produto no ar
+```
+
+A primeira subida e a primeira execução dos gates demoram mais, porque baixam imagens e pacotes.
+
+Se a porta 3000 estiver em uso, escolha outra: `CATRACA_PORT=3100 npm run up`.
+
+## Endereços
+
+| O quê | Endereço |
+| --- | --- |
+| Produto | http://localhost:3000 |
+
+A API de parceiros ainda não existe.
+
+## Credenciais
+
+Contas criadas pela seed, somente para uso local:
+
+| Papel | Nome | E-mail | Senha |
+| --- | --- | --- | --- |
+| Organizador A | Carla Lima | `organizador.a@catraca.test` | `catraca123` |
+| Organizador B | Diego Rocha | `organizador.b@catraca.test` | `catraca123` |
+| Participante | Ana Souza | `participante@catraca.test` | `catraca123` |
+
+Chave de parceiro: `catraca-parceiro-local`.
+
 ## Mapa dos artefatos
 
 | Artefato | Caminho |
 | --- | --- |
 | Enunciado do desafio e checklist de aprovação | [desafio.md](desafio.md) |
 | PRD: features, dependências, waves e critérios de aceite | [docs/PRD.md](docs/PRD.md) |
-| F01, plataforma, contas e acesso: spec, plano e contrato | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
+| F01, plataforma, contas e acesso: spec, plano, contrato e relatórios | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
 | Design system: tokens, componentes, textos e telas de referência | [design-system/](design-system/README.md) |
@@ -21,3 +56,12 @@ O produto está em construção. O andamento de cada feature está em [prd_progr
 
 - **Next.js com TypeScript:** um único aplicativo atende as páginas e a API de parceiros, com as mesmas regras de negócio nos dois canais de venda.
 - **PostgreSQL:** banco relacional com transações, para manter juntos a lotação e o estado dos ingressos. Roda em container, sem instalação na máquina.
+
+### Contas e sessões
+
+- **Sessão no banco:** o navegador recebe um código aleatório em um cookie `HttpOnly`, e o banco guarda só o hash dele. Sair apaga a sessão, então uma cópia do cookie deixa de valer.
+- **Senhas:** guardadas com `scrypt` e um salt por conta.
+
+### Isolamento da avaliação
+
+Um agente com contexto separado do implementador avalia cada feature contra o contrato e grava um relatório novo a cada avaliação.

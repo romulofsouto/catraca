@@ -399,13 +399,13 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 ### 1. Ambiente e harness
 
-- [ ] **AMB-01** Em um clone limpo, um único comando sobe o produto, com a seed carregada, sem nenhum outro passo.
-- [ ] **AMB-02** Depois de derrubar, subir de novo funciona sem erro, inclusive na seed.
-- [ ] **AMB-03** O comando de derrubar encerra tudo: nenhuma porta do produto responde e nenhum container do projeto continua rodando.
+- [x] **AMB-01** Em um clone limpo, um único comando sobe o produto, com a seed carregada, sem nenhum outro passo. _(2026-12-30: clone limpo, `npm run up` com código 0 e porta 3000 respondendo 200, CLI-LIFECYCLE-01)_
+- [x] **AMB-02** Depois de derrubar, subir de novo funciona sem erro, inclusive na seed. _(2026-12-30: `npm run up` após `npm run down`, contas da seed entram, CLI-LIFECYCLE-04)_
+- [x] **AMB-03** O comando de derrubar encerra tudo: nenhuma porta do produto responde e nenhum container do projeto continua rodando. _(2026-12-30: porta 3000 recusa conexão e nenhum container do projeto roda, CLI-LIFECYCLE-03)_
 - [ ] **AMB-04** O comando de gates passa na `main` e roda testes automatizados.
 - [ ] **AMB-05** O produto sobe e vende no modo simulado, sem nenhuma chave de pagamento.
-- [ ] **AMB-06** O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o `CLAUDE.md` aponta para ele.
-- [ ] **AMB-07** A seed cria dois organizadores e um participante e pode rodar de novo sem erro.
+- [x] **AMB-06** O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o `CLAUDE.md` aponta para ele. _(2026-12-30: comandos, regras e mapa conferidos, `CLAUDE.md` aponta para `AGENTS.md`, CLI-INSTRUCTIONS-01)_
+- [x] **AMB-07** A seed cria dois organizadores e um participante e pode rodar de novo sem erro. _(2026-12-30: seed rodada duas vezes, 2 organizadores e 1 participante no banco, CLI-SEED-01)_
 - [ ] **AMB-08** A máquina só precisa de Docker, Git e Node.js LTS; qualquer outro runtime roda em container.
 
 ### 2. Produto
@@ -425,7 +425,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [ ] **PRO-13** Um organizador não vê dados de evento de outro, nem pela lista nem pelo endereço direto; participante e visitante não acessam a área de organizador (R13).
 - [ ] **PRO-14** Nome, local, lotação (inteiro, mínimo 1) e preço (maior que zero) são validados (R01).
 - [ ] **PRO-15** Cada evento tem página de gestão com URL própria, com edição, publicação, cancelamento, check-in e painel (R04).
-- [ ] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai.
+- [x] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai. _(2026-12-30: cadastro, saída e nova entrada pelo navegador, UI-SIGNUP-01 e E2E-ACCOUNT-01)_
 - [ ] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos.
 - [ ] **PRO-18** Cartão sem 16 dígitos é rejeitado antes de criar o ingresso, na vitrine e na API.
 - [ ] **PRO-19** Evento cancelado não pode ser republicado (R11).
@@ -462,9 +462,9 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [ ] **ENT-01** Uma wave de duas ou mais features foi implementada em branches separadas, ao mesmo tempo, e integrada à `main` por PRs mergeados.
 - [ ] **ENT-02** O primeiro commit de cada PR da wave paralela é anterior ao último commit dos outros.
 - [ ] **ENT-03** O repositório é público no GitHub, com tudo na `main`.
-- [ ] **ENT-04** README, "Como rodar": pré-requisitos e comandos de subir, derrubar e gates.
+- [x] **ENT-04** README, "Como rodar": pré-requisitos e comandos de subir, derrubar e gates. _(2026-12-30: pré-requisitos e comandos no README, os mesmos exercitados na avaliação da F01)_
 - [ ] **ENT-05** README, "Endereços": `$WEB` e `$API`.
-- [ ] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro.
+- [x] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro. _(2026-12-30: contas e chave no README, iguais às da seed verificada em CLI-SEED-01 e CLI-LIFECYCLE-04)_
 - [ ] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela.
 - [ ] **ENT-08** README, "Decisões": stack e por quê, R07 sob concorrência, resposta assíncrona do gateway e isolamento da avaliação.
 

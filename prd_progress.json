@@ -8,12 +8,12 @@
       "priority": 1,
       "wave": 1,
       "dependencies": [],
-      "status": "pending",
+      "status": "implemented",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-12-30T13:43:14Z",
+      "report_path": "docs/F01-platform-accounts-and-access/eval-report-2026-12-30T15-17-11Z.md",
+      "started_at": "2026-12-30T14:56:07Z",
+      "updated_at": "2026-12-30T15:24:01Z",
       "completed_at": null
     },
     "F02": {
