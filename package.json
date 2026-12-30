@@ -12,7 +12,9 @@
     "db:generate": "drizzle-kit generate",
     "up": "node scripts/up.mjs",
     "down": "node scripts/down.mjs",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "test": "exec node scripts/test.mjs",
+    "gates": "exec node scripts/gates.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

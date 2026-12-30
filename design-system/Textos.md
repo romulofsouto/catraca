@@ -32,8 +32,16 @@ O PRD pede que a recusa de lotação mostre o número atual de vagas ocupadas, s
 
 Rótulos do PRD: Criar conta, Entrar, Sair, Novo evento, Publicar, Comprar, Meus ingressos, Cancelar evento, Validar, Rascunho, Publicado, Cancelado, pendente, confirmado, recusado, cancelado, estornado, Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados.
 
+## Aprovados na F01
+
+Fora do PRD, aprovados para as telas de conta e de acesso:
+
+Eventos à venda · Ver eventos à venda · Meus eventos · Nome · E-mail · Senha · Não tem conta? · De 8 a 72 caracteres. · Acesso restrito a organizadores · `Informe o nome` · `Informe um e-mail válido` · `A senha deve ter de 8 a 72 caracteres`
+
 ## Propostos (não estão no PRD; aprove ou troque)
 
-Eventos à venda · Ver eventos à venda · Entrar para comprar · Ver meus ingressos · Compra registrada. O pagamento está em análise. · Comprando… · 16 dígitos. Pagamento simulado. · Não tem conta? · De 8 a 72 caracteres. · Meus eventos · Voltar para meus eventos · Criar evento · Dados do evento · Salvar alterações · Alterações salvas · Horário de Brasília · Nome · E-mail · Senha · Início · Local · Lotação · Preço (R$) · Número do cartão · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento · Acesso restrito a organizadores
+Entrar para comprar · Ver meus ingressos · Compra registrada. O pagamento está em análise. · Comprando… · 16 dígitos. Pagamento simulado. · Voltar para meus eventos · Criar evento · Dados do evento · Salvar alterações · Alterações salvas · Horário de Brasília · Início · Local · Lotação · Preço (R$) · Número do cartão · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento
 
-Faltam no PRD mensagens para nome, local, e-mail e senha inválidos no formato. Sugestão: `Informe o nome`, `Informe o local`, `Informe um e-mail válido`, `A senha deve ter de 8 a 72 caracteres`.
+Falta no PRD a mensagem para local inválido no formato. Sugestão: `Informe o local`.
+
+Em uso na F01, pela regra do gerúndio de `Usabilidade.md`, e ainda sem aprovação: Entrando… · Criando conta…

@@ -5,6 +5,7 @@ import {
   Bricolage_Grotesque,
 } from "next/font/google";
 import { Cabecalho } from "./_components/cabecalho";
+import { TemaDoSistema } from "./_components/tema-do-sistema";
 import "./tokens.css";
 import "./bundle.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <TemaDoSistema />
         <div className="ct">
           <Cabecalho />
           {children}
