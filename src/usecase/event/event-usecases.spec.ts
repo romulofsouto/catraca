@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AccountId } from "@/src/domain/account/account-id.vo";
-import { Event } from "@/src/domain/event/event.entity";
 import {
+  EventCapacityBelowOccupiedError,
   EventNotAvailableError,
   EventNotFoundError,
   InvalidEventError,
 } from "@/src/domain/event/errors";
+import { Event } from "@/src/domain/event/event.entity";
+import { Ticket } from "@/src/domain/ticket/ticket.entity";
 import { InMemoryUnitOfWork } from "@/src/infra/persistence/in-memory-unit-of-work";
 import { EventInMemoryQueries } from "@/src/infra/queries/event/event.in-memory-queries";
 import { EventInMemoryRepository } from "@/src/infra/repository/event/event.in-memory-repository";
+import { TicketInMemoryRepository } from "@/src/infra/repository/ticket/ticket.in-memory-repository";
 import { newEventDetails } from "@/tests/fixtures/events";
+import { newTicketProps } from "@/tests/fixtures/tickets";
 import { CreateEventUseCase } from "./create-event.usecase";
 import { EditEventUseCase } from "./edit-event.usecase";
 import { GetEventOnSaleUseCase } from "./get-event-on-sale.usecase";
@@ -29,6 +33,7 @@ const INVALID = {
 };
 
 let events: EventInMemoryRepository;
+let tickets: TicketInMemoryRepository;
 let create: CreateEventUseCase;
 let edit: EditEventUseCase;
 let publish: PublishEventUseCase;
@@ -39,10 +44,11 @@ let getOnSale: GetEventOnSaleUseCase;
 
 beforeEach(() => {
   events = new EventInMemoryRepository();
+  tickets = new TicketInMemoryRepository();
   const unitOfWork = new InMemoryUnitOfWork();
-  const queries = new EventInMemoryQueries(events);
+  const queries = new EventInMemoryQueries(events, tickets);
   create = new CreateEventUseCase(events);
-  edit = new EditEventUseCase(unitOfWork, events);
+  edit = new EditEventUseCase(unitOfWork, events, tickets);
   publish = new PublishEventUseCase(unitOfWork, events);
   listOwned = new ListOwnedEventsUseCase(queries);
   getManaged = new GetManagedEventUseCase(queries);
@@ -101,6 +107,44 @@ describe("editar", () => {
       ALL_INVALID,
     );
     expect(events.items.get(eventId)).toMatchObject(details);
+  });
+
+  describe("com 3 vagas ocupadas", () => {
+    let eventId: string;
+    const details = { ...newEventDetails(), capacity: 5 };
+
+    beforeEach(async () => {
+      ({ eventId } = await create.execute({ actorId: A, ...details }));
+      for (const status of ["confirmed", "confirmed", "pending", "declined", "refunded"]) {
+        await tickets.save(Ticket.restore({ ...newTicketProps(eventId), status }));
+      }
+    });
+
+    it("lotacao abaixo das vagas ocupadas e recusada com o numero", async () => {
+      const error = await edit
+        .execute({ actorId: A, eventId, ...details, capacity: 2 })
+        .catch((thrown: unknown) => thrown);
+      expect(error).toBeInstanceOf(InvalidEventError);
+      const [refused, ...others] = (error as InvalidEventError).errors;
+      expect(others).toEqual([]);
+      expect(refused).toBeInstanceOf(EventCapacityBelowOccupiedError);
+      expect(refused).toMatchObject({ occupiedSeats: 3 });
+      expect(events.items.get(eventId)?.capacity).toBe(5);
+
+      for (const capacity of [3, 4]) {
+        await edit.execute({ actorId: A, eventId, ...details, capacity });
+        expect(events.items.get(eventId)?.capacity).toBe(capacity);
+      }
+    });
+
+    it("a recusa da lotacao vem junto com a dos outros campos", async () => {
+      const attempt = edit.execute({ actorId: A, eventId, ...details, capacity: 2, priceCents: 0 });
+      expect(await invalidCodes(attempt)).toEqual([
+        "EVENT_CAPACITY_BELOW_OCCUPIED",
+        "INVALID_EVENT_PRICE",
+      ]);
+      expect(events.items.get(eventId)).toMatchObject(details);
+    });
   });
 });
 
@@ -169,7 +213,7 @@ describe("vitrine", () => {
     expect(listed.map(({ name }) => name)).toEqual([sooner.name, later.name]);
   });
 
-  it("abre um publicado, sem expor lotacao nem dono, e recusa os demais", async () => {
+  it("abre um publicado, sem expor dono, e recusa os demais", async () => {
     const { name, startsAt, location, priceCents, ...rest } = newEventDetails();
     const { eventId } = await create.execute({
       actorId: A,
@@ -190,6 +234,7 @@ describe("vitrine", () => {
       startsAt,
       location,
       priceCents,
+      availableSeats: rest.capacity,
     });
   });
 

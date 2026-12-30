@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { capture, checkDocker, CommandError, main, ROOT, run } from "./lib/docker.mjs";
+import { loadWorktreeEnv } from "./lib/worktree.mjs";
 
 const COMPOSE = ["compose", "--file", "compose.gates.yml"];
 const { devDependencies } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
@@ -11,9 +12,6 @@ process.env.PLAYWRIGHT_VERSION = devDependencies["@playwright/test"];
 process.env.HOST_USER = process.getuid ? `${process.getuid()}:${process.getgid()}` : "0:0";
 // O aviso trata de uma versão futura do Vite e esconderia o resultado dos testes.
 process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING = "true";
-
-// Com o mesmo nome de projeto do produto, a limpeza apagaria os contêineres e os dados dele.
-if (process.env.COMPOSE_PROJECT_NAME) process.env.COMPOSE_PROJECT_NAME += "-gates";
 
 const running = new Set();
 let interrupted = false;
@@ -80,6 +78,10 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 }
 
 main(async () => {
+  await loadWorktreeEnv();
+  // Com o mesmo nome de projeto do produto, a limpeza apagaria os contêineres e os dados dele.
+  if (process.env.COMPOSE_PROJECT_NAME) process.env.COMPOSE_PROJECT_NAME += "-gates";
+
   if (!existsSync(join(ROOT, "node_modules/vitest"))) {
     throw new CommandError("Pacotes não instalados. Rode: npm ci");
   }

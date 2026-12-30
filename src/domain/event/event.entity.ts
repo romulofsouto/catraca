@@ -56,14 +56,29 @@ export class Event {
     );
   }
 
-  /** Vale para rascunhos e publicados, e não muda o estado. */
-  edit(details: EventDetails): void {
+  /**
+   * Vale para rascunhos e publicados, e não muda o estado. A lotação não pode
+   * ficar abaixo das vagas ocupadas, contadas com o evento bloqueado.
+   */
+  edit(details: EventDetails, occupiedSeats: number): void {
+    details.capacity.ensureFits(occupiedSeats);
     this._details = details;
   }
 
   /** Só um rascunho muda de estado; publicar de novo não altera nada. */
   publish(): void {
     if (this._status.equals(EventStatus.draft())) this._status = EventStatus.published();
+  }
+
+  /** Vagas ainda à venda. Um evento cancelado não tem nenhuma. */
+  availableSeats(occupiedSeats: number): number {
+    if (this._status.equals(EventStatus.cancelled())) return 0;
+    return this.capacity - occupiedSeats;
+  }
+
+  /** Só publicados são vendidos, mesmo depois do início. */
+  get isOnSale(): boolean {
+    return this._status.equals(EventStatus.published());
   }
 
   isOwnedBy(accountId: AccountId): boolean {

@@ -28,7 +28,7 @@
 | Check-in | `Informe o código do ingresso` |
 | Check-in | `Não foi possível validar o ingresso. Tente novamente` |
 
-O PRD pede que a recusa de lotação mostre o número atual de vagas ocupadas, sem definir o formato. Proposta: `A lotação não pode ser menor que as vagas ocupadas (37)`.
+O PRD pede que a recusa de lotação mostre o número atual de vagas ocupadas, sem definir o formato. Aprovado na F03: o número vai entre parênteses, no fim, como em `A lotação não pode ser menor que as vagas ocupadas (37)`.
 
 Rótulos do PRD: Criar conta, Entrar, Sair, Novo evento, Publicar, Comprar, Meus ingressos, Cancelar evento, Validar, Rascunho, Publicado, Cancelado, pendente, confirmado, recusado, cancelado, estornado, Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados.
 
@@ -44,6 +44,12 @@ Fora do PRD, aprovados para criar, editar e publicar eventos:
 
 Criar evento · Dados do evento · Salvar alterações · Alterações salvas · Evento publicado · Voltar para meus eventos · Horário de Brasília · Início · Local · Lotação · Preço (R$) · `Informe o local` · `O nome deve ter no máximo 120 caracteres` · `O local deve ter no máximo 160 caracteres` · `A lotação deve ser de no máximo 100.000` · `O preço deve ser de no máximo R$ 100.000,00` · `Você ainda não criou eventos` · Criando evento… · Salvando… · Publicando…
 
+## Aprovados na F03
+
+Fora do PRD, aprovados para comprar ingressos:
+
+Entrar para comprar · Número do cartão · 16 dígitos. Pagamento simulado. · Comprando… · Compra registrada. O pagamento está em análise. · Comprar outro ingresso · Acesso restrito a participantes
+
 ## Propostos (não estão no PRD; aprove ou troque)
 
-Entrar para comprar · Ver meus ingressos · Compra registrada. O pagamento está em análise. · Comprando… · 16 dígitos. Pagamento simulado. · Número do cartão · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento
+Ver meus ingressos · Código do ingresso · Check-in · Painel · Recarregue a página para atualizar. · Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento

@@ -9,6 +9,7 @@ import { EventStart } from "./event-start.vo";
 import { EventStatus } from "./event-status.vo";
 import { Event } from "./event.entity";
 import {
+  EventCapacityBelowOccupiedError,
   EventCapacityTooLargeError,
   EventLocationTooLongError,
   EventNameTooLongError,
@@ -124,9 +125,30 @@ describe("Event", () => {
   it("editar troca os dados e mantem estado, dono e identificador", () => {
     const event = restore("published");
     const { id } = event;
-    event.edit(details("Outro nome"));
+    event.edit(details("Outro nome"), 0);
     expect(event).toMatchObject({ id, name: "Outro nome", status: "published" });
     expect(event.isOwnedBy(owner)).toBe(true);
     expect(event.isOwnedBy(AccountId.generate())).toBe(false);
+  });
+
+  it("lotacao abaixo das vagas ocupadas nao muda o evento", () => {
+    const event = restore("published");
+    expect(() => event.edit(details("Outro nome"), 101)).toThrow(EventCapacityBelowOccupiedError);
+    expect(event.name).toBe("Noite de Choro");
+    event.edit(details("Outro nome"), 100);
+    expect(event.name).toBe("Outro nome");
+  });
+
+  it("vagas disponiveis sao zero em evento cancelado", () => {
+    expect(restore("published").availableSeats(0)).toBe(100);
+    expect(restore("published").availableSeats(99)).toBe(1);
+    expect(restore("published").availableSeats(100)).toBe(0);
+    expect(restore("cancelled").availableSeats(10)).toBe(0);
+  });
+
+  it("so um publicado esta a venda", () => {
+    expect(restore("published").isOnSale).toBe(true);
+    expect(restore("draft").isOnSale).toBe(false);
+    expect(restore("cancelled").isOnSale).toBe(false);
   });
 });

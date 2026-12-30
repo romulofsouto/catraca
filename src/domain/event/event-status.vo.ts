@@ -15,6 +15,10 @@ export class EventStatus {
     return new EventStatus("published");
   }
 
+  static cancelled(): EventStatus {
+    return new EventStatus("cancelled");
+  }
+
   static create(raw: string): EventStatus {
     const name = NAMES.find((item) => item === raw);
     if (!name) throw new InvalidEventStatusError();

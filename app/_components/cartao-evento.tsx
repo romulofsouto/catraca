@@ -18,6 +18,12 @@ export function CartaoEvento({ event }: { event: EventOnSale }) {
           {time} · {event.location}
         </p>
         <p className="rotulo">{formatPrice(event.priceCents)}</p>
+        {event.availableSeats < 1 && (
+          <span className="selo neutro">
+            <span aria-hidden="true">—</span>
+            Ingressos esgotados
+          </span>
+        )}
       </div>
     </Link>
   );

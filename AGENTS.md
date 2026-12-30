@@ -20,7 +20,16 @@ A máquina precisa só de Docker, Git e Node.js 24 LTS. Não é preciso `.env` n
 
 - `CATRACA_PORT` muda a porta do produto (padrão `3000`). `PARTNER_API_KEY` troca a chave de parceiro.
 - Para apagar também os dados do banco: `docker compose down --volumes`.
-- Em worktrees paralelas, defina `COMPOSE_PROJECT_NAME` e `CATRACA_PORT` diferentes em cada uma. Os testes acrescentam `-gates` ao nome. Sem isso, as cópias disputam os projetos `catraca` e `catraca-gates`.
+
+### Worktrees em paralelo
+
+Cada worktree tem projeto do Compose e porta próprios. Na primeira vez que `up`, `down`, `seed` ou `test` roda nela, o script grava `COMPOSE_PROJECT_NAME` e `CATRACA_PORT` em um `.env` ignorado pelo Git. O clone principal continua com o projeto `catraca`, a porta `3000` e sem `.env`.
+
+- **Endereço:** em uma worktree, use a porta e o projeto do `.env` dela no lugar de `http://localhost:3000` e `catraca`, inclusive ao exercitar um contrato que cite esses valores. O `npm run up` mostra o endereço.
+- **Só a própria cópia:** não pare, reinicie nem apague contêineres de outro projeto do Compose, e não copie o `.env` de outra worktree.
+- **Testes:** rode sempre por `npm test` ou `npm run gates`, que usam o projeto com o final `-gates`. Chamar `compose.gates.yml` direto usaria o projeto do produto e poderia apagar os dados dele.
+- **Avaliação:** durante uma wave paralela, avalie na própria worktree. Um clone separado usaria a porta `3000` e o projeto `catraca`; se precisar de um, defina as duas variáveis antes.
+- **Ao terminar:** rode `docker compose down --volumes` na worktree antes de removê-la.
 
 ## Mapa dos artefatos
 
@@ -30,6 +39,7 @@ A máquina precisa só de Docker, Git e Node.js 24 LTS. Não é preciso `.env` n
 | PRD: features, dependências, waves e critérios | `docs/PRD.md` |
 | Spec, plano, contrato e relatórios da F01 | `docs/F01-platform-accounts-and-access/` |
 | Spec, plano, contrato e relatório da F02 | `docs/F02-event-management-and-showcase/` |
+| Spec, plano, contrato e relatórios da F03 | `docs/F03-ticket-purchase-and-payment-gateway/` |
 | Arquivo de estado das features | `prd_progress.json` |
 | Design system: tokens, componentes, textos e telas | `design-system/` |
 | Páginas, server actions e route handlers | `app/` |

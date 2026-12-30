@@ -1,45 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { ORGANIZER_A, ORGANIZER_B, PARTICIPANT } from "../fixtures/accounts";
 import { newEventForm } from "../fixtures/events";
-import { createEvent, fillEvent, fillLogin, logIn } from "./support";
-
-/** Cookie de uma sessão aberta em outro navegador. */
-async function sessionOf(browser: Browser, account: { name: string; email: string }) {
-  const context = await browser.newContext();
-  await logIn(await context.newPage(), account);
-  const [{ name, value }] = await context.cookies();
-  await context.close();
-  return `${name}=${value}`;
-}
-
-/** Guarda a requisição que o clique faria, sem deixá-la chegar ao servidor. */
-async function captureAction(page: Page, path: string, submit: () => Promise<void>) {
-  const captured = Promise.withResolvers<{
-    url: string;
-    headers: Record<string, string>;
-    data: Buffer;
-  }>();
-  await page.route(`**${path}`, async (route) => {
-    const request = route.request();
-    if (request.method() !== "POST") return route.continue();
-    const { cookie, "content-length": length, ...headers } = await request.allHeaders();
-    expect(cookie).toContain("catraca_session=");
-    expect(length).not.toBe("0");
-    captured.resolve({
-      url: request.url(),
-      headers: Object.fromEntries(
-        Object.entries(headers).filter(([name]) => !name.startsWith(":")),
-      ),
-      data: request.postDataBuffer()!,
-    });
-    await route.abort();
-  });
-  await submit();
-  const result = await captured.promise;
-  await page.unroute(`**${path}`);
-  return result;
-}
+import { captureAction, createEvent, fillEvent, fillLogin, logIn, sessionOf } from "./support";
 
 test("a página de um evento só abre para o dono", async ({ page, browser, request }) => {
   await logIn(page, ORGANIZER_A);
