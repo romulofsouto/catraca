@@ -46,6 +46,7 @@ Chave de parceiro: `catraca-parceiro-local`.
 | Enunciado do desafio e checklist de aprovação | [desafio.md](desafio.md) |
 | PRD: features, dependências, waves e critérios de aceite | [docs/PRD.md](docs/PRD.md) |
 | F01, plataforma, contas e acesso: spec, plano, contrato e relatórios | [docs/F01-platform-accounts-and-access/](docs/F01-platform-accounts-and-access/) |
+| F02, gestão de eventos e vitrine: spec, plano e contrato | [docs/F02-event-management-and-showcase/](docs/F02-event-management-and-showcase/) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
 | Design system: tokens, componentes, textos e telas de referência | [design-system/](design-system/README.md) |
