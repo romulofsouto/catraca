@@ -14,6 +14,7 @@ export async function Cabecalho() {
       {account ? (
         <>
           {account.role === "organizer" && <Link href="/organizador">Meus eventos</Link>}
+          {account.role === "participant" && <Link href="/meus-ingressos">Meus ingressos</Link>}
           <span className="nome">{account.name}</span>
           <form action={logOut}>
             <BotaoEnvio className="sair">Sair</BotaoEnvio>
