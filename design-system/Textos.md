@@ -68,6 +68,8 @@ Fora do PRD, aprovados para o check-in:
 
 Check-in · Código do ingresso · Validando…
 
-## Propostos (não estão no PRD; aprove ou troque)
+## Aprovados na F08
 
-Painel
+Fora do PRD, aprovados para o painel do evento:
+
+Painel · Recarregue a página para atualizar.

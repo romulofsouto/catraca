@@ -130,6 +130,8 @@ export async function checkInTicket(
     if (error instanceof EventCancelledError) refreshPages();
     return state;
   }
-  // Sem renovar a página, para não perder o que foi digitado no formulário de edição.
+  // Os números do painel mudam junto com a resposta. O que foi digitado no formulário de edição
+  // continua lá, porque os campos guardam o próprio texto.
+  refreshPages();
   return toAdmittedState(code);
 }

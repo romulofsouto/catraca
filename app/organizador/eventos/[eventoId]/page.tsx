@@ -5,6 +5,7 @@ import { BotaoEnvio } from "@/app/_components/botao-envio";
 import { CancelarEvento } from "@/app/_components/cancelar-evento";
 import { CheckIn } from "@/app/_components/check-in";
 import { FormularioEvento } from "@/app/_components/formulario-evento";
+import { Painel } from "@/app/_components/painel";
 import { PublicarEvento } from "@/app/_components/publicar-evento";
 import { SeloEvento } from "@/app/_components/selo-evento";
 import { toEventFormValues } from "@/app/_lib/event-form";
@@ -31,9 +32,9 @@ export default async function GerenciarEventoPage({
   const { id: actorId } = await requireOrganizer(`/organizador/eventos/${eventoId}`);
   const event = await getEvent(actorId, eventoId);
   const cancelado = event.status === "cancelled";
-  // Os quatro componentes ficam montados em qualquer estado: a página se renova depois de cada
-  // ação, e desmontá-los apagaria a mensagem que a pessoa precisa ler. Por isso, sem o
-  // formulário, o contêiner só troca de classe.
+  // Os quatro componentes com ações ficam montados em qualquer estado: a página se renova depois
+  // de cada uma, e desmontá-los apagaria a mensagem que a pessoa precisa ler. Por isso, a coluna
+  // do check-in e do painel existe sempre e, sem o formulário, o contêiner só troca de classe.
   return (
     <main className="pagina">
       <div className="cab">
@@ -47,7 +48,10 @@ export default async function GerenciarEventoPage({
         </div>
       </div>
       <div className={cancelado ? "pilha" : "grade lado"}>
-        <CheckIn eventId={event.id} />
+        <div className="pilha">
+          <CheckIn eventId={event.id} />
+          <Painel dashboard={event.dashboard} />
+        </div>
         <FormularioEvento
           action={editEvent}
           values={toEventFormValues(event)}

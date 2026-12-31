@@ -11,6 +11,7 @@ import { newEventForm, type EventForm } from "../fixtures/events";
 import { newPurchaseBody, partnerHeaders } from "../fixtures/partner";
 import { CARDS } from "../fixtures/tickets";
 import {
+  buyAsPartner,
   cancelEvent,
   captureAction,
   createEvent,
@@ -55,16 +56,6 @@ async function eventRow(id: string) {
 }
 
 const statusOf = async (id: string) => (await eventRow(id)).status;
-
-/** Compra pela API de parceiros. */
-async function buy(eventId: string, request: Page["request"], card = CARDS.approvedFast) {
-  const response = await request.post(`/api/partner/events/${eventId}/purchases`, {
-    headers: partnerHeaders(),
-    data: newPurchaseBody(card),
-  });
-  expect(response.status()).toBe(202);
-  return (await response.json()) as { ticketId: string; code: string };
-}
 
 /** Selo de cancelado, sem formulário e sem botões. */
 async function expectCancelledPage(page: Page) {
@@ -183,7 +174,7 @@ test.describe("página desatualizada", () => {
 test.describe("falha", () => {
   test("nada muda, e o mesmo botão tenta de novo", async ({ page }) => {
     const event = await publishedEvent(page);
-    const { ticketId } = await buy(event.id, page.request);
+    const { ticketId } = await buyAsPartner(event.id, page.request);
     const ticketStatus = async () => (await ticketsOf(event.id))[0].status;
     await expect.poll(ticketStatus, { timeout: 5_000 }).toBe("confirmed");
 
@@ -232,7 +223,7 @@ test.describe("requisições diretas", () => {
     );
     await page.goto(target.path);
     await publishEvent(page);
-    await buy(target.id, request);
+    await buyAsPartner(target.id, request);
     await cancelButton(page).click();
     const cancel = await captureAction(page, target.path, () => confirmButton(page).click());
 
@@ -317,7 +308,7 @@ test.describe("efeitos nas outras páginas e na API", () => {
 
     const confirmed = await buyOnShowcase(CARDS.approvedFast);
     const declined = await buyOnShowcase(CARDS.declinedFast);
-    const partnerConfirmed = await buy(event.id, request);
+    const partnerConfirmed = await buyAsPartner(event.id, request);
     for (const [code, answer] of [
       [confirmed, "confirmed"],
       [declined, "declined"],
@@ -333,7 +324,7 @@ test.describe("efeitos nas outras páginas e na API", () => {
 
     // Respostas lentas, para que os dois ainda estejam pendentes no cancelamento.
     const pending = await buyOnShowcase(CARDS.approvedSlow);
-    const partnerPending = await buy(event.id, request, CARDS.declinedSlow);
+    const partnerPending = await buyAsPartner(event.id, request, CARDS.declinedSlow);
     await participant.goto("/meus-ingressos");
     const badge = (code: string) =>
       participant.getByRole("article").filter({ hasText: code }).locator(".selo");

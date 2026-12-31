@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { ORGANIZER_A, ORGANIZER_B, PARTICIPANT } from "../fixtures/accounts";
 import { newEventForm } from "../fixtures/events";
-import { newPurchaseBody, partnerHeaders } from "../fixtures/partner";
+import { partnerHeaders } from "../fixtures/partner";
 import { CARDS } from "../fixtures/tickets";
 import {
+  buyAsPartner,
+  buyConfirmed,
   cancelEvent,
   captureAction,
   checkIn,
@@ -12,6 +14,7 @@ import {
   createEvent,
   EVENT_LABELS,
   expectNoOverflow,
+  expectTicketStatus,
   fillEvent,
   logIn,
   lowContrastTexts,
@@ -19,6 +22,7 @@ import {
   query,
   refuseTicketUpdates,
   sessionOf,
+  ticketRow,
   ticketsOf,
 } from "./support";
 
@@ -38,33 +42,6 @@ const answer = (page: Page) => checkInSection(page).locator(".checkin");
 async function expectReady(page: Page) {
   await expect(field(page)).toHaveValue("");
   await expect(field(page)).toBeFocused();
-}
-
-/** Compra pela API de parceiros. */
-async function buy(eventId: string, request: Page["request"], card = CARDS.approvedFast) {
-  const response = await request.post(`/api/partner/events/${eventId}/purchases`, {
-    headers: partnerHeaders(),
-    data: newPurchaseBody(card),
-  });
-  expect(response.status()).toBe(202);
-  return (await response.json()) as { ticketId: string; code: string };
-}
-
-async function ticketRow(id: string) {
-  const [row] = await query<Awaited<ReturnType<typeof ticketsOf>>[number]>(
-    "select * from tickets where id = $1",
-    [id],
-  );
-  return row;
-}
-
-const expectStatus = (id: string, status: string, timeout = 5_000) =>
-  expect.poll(async () => (await ticketRow(id)).status, { timeout }).toBe(status);
-
-async function buyConfirmed(eventId: string, request: Page["request"]) {
-  const ticket = await buy(eventId, request);
-  await expectStatus(ticket.ticketId, "confirmed");
-  return ticket;
 }
 
 /** Evento publicado com um ingresso confirmado, e a página de gestão recém-aberta. */
@@ -123,9 +100,9 @@ test.describe("respostas", () => {
 
   test("ingresso pendente ou recusado não está confirmado", async ({ page }) => {
     const { event } = await doorEvent(page);
-    const declined = await buy(event.id, page.request, CARDS.declinedFast);
-    await expectStatus(declined.ticketId, "declined");
-    const pending = await buy(event.id, page.request, CARDS.approvedSlow);
+    const declined = await buyAsPartner(event.id, page.request, CARDS.declinedFast);
+    await expectTicketStatus(declined.ticketId, "declined");
+    const pending = await buyAsPartner(event.id, page.request, CARDS.approvedSlow);
     for (const { ticketId, code } of [pending, declined]) {
       await checkIn(page, code, NOT_CONFIRMED);
       expect((await ticketRow(ticketId)).checked_in_at).toBeNull();
@@ -201,7 +178,7 @@ test.describe("evento cancelado", () => {
     const { event, ...admitted } = await doorEvent(page);
     const confirmed = await buyConfirmed(event.id, page.request);
     await checkIn(page, admitted.code, ADMITTED);
-    const pending = await buy(event.id, page.request, CARDS.approvedSlow);
+    const pending = await buyAsPartner(event.id, page.request, CARDS.approvedSlow);
     const { checked_in_at } = await ticketRow(admitted.ticketId);
     await cancelEvent(page);
 
@@ -263,7 +240,7 @@ test.describe("ingressos dos dois canais", () => {
 
     await checkIn(page, code, NOT_CONFIRMED);
     expect(await partnerView(page, id)).toMatchObject({ status: "pending", checkedIn: false });
-    await expectStatus(id, "confirmed", 20_000);
+    await expectTicketStatus(id, "confirmed", 20_000);
     await checkIn(page, code, ADMITTED);
     await participant.goto("/meus-ingressos");
     const item = participant.getByRole("article").filter({ hasText: code });

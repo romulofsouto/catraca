@@ -61,10 +61,11 @@ a.evento{color:var(--tinta)}
 .ingresso .corpo-ing{padding:16px;display:grid;gap:6px;overflow-wrap:anywhere}
 .ingresso .canhoto{border-top:3px dashed var(--borda-forte);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .painel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.num{background:var(--superficie-2);border-radius:var(--raio-m);padding:12px;display:grid;gap:2px}
+.num{background:var(--superficie-2);border-radius:var(--raio-m);padding:12px;display:grid;gap:2px;align-content:start}
 .num span{font-size:14px;font-weight:700;color:var(--tinta-suave)}
 .num b{font:800 24px/34px var(--font-titulo);white-space:nowrap;font-variant-numeric:tabular-nums}
 .num.longo{grid-column:1/-1}
+.num.longo b{white-space:normal}
 .dialogo-fundo{background:rgba(10,12,16,.55);display:grid;place-items:end center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .dialogo{background:var(--superficie);color:var(--tinta);border-radius:var(--raio-g);box-shadow:var(--sombra-dialogo);padding:24px;display:grid;gap:12px;width:100%;max-width:440px}
 .acoes{display:flex;flex-direction:column-reverse;gap:8px}
@@ -72,6 +73,7 @@ dialog.dialogo{border:0;width:calc(100% - 16px);margin:auto auto max(8px,env(saf
 dialog.dialogo::backdrop{background:rgba(10,12,16,.55)}
 @media (min-width:640px){dialog.dialogo{margin:auto}}
 .vazio{text-align:center;justify-items:center;padding:var(--espaco-8) var(--espaco-4)}
+@container (max-width:359px){.num b{font-size:20px}}
 @container (min-width:640px){
  .topo{padding-inline:32px;gap:24px}
  .topo .nome{max-width:24ch}

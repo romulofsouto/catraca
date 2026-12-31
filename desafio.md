@@ -417,14 +417,14 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **PRO-05** Compra pendente ocupa vaga até a resposta do gateway, e a recusa libera a vaga (R05, R06, R08). _(2026-12-30: com lotação 1, evento esgotado aos 29 s com o cartão 0004 pendente e à venda de novo após a recusa, E2E-RELEASE-01 e 02)_
 - [x] **PRO-06** Sem vaga, a vitrine exibe `Ingressos esgotados` e a API responde `409` com `sold_out` (R07). _(2026-12-30: última vaga vendida pela API: selo na vitrine e `409` com `sold_out`, E2E-INVENTORY-01 da F05)_
 - [x] **PRO-07** Em duas rodadas, cada uma em evento novo com lotação 5, 30 compras simultâneas resultam em exatamente 5 respostas `202` e 25 `409` (R07). _(2026-12-30: 2 rodadas de 30 compras pela API, cada uma com 5 `202` e 25 `409`, API-CAPACITY-01 da F05)_
-- [ ] **PRO-08** A receita usa o preço vigente em cada compra (R03, R12).
+- [x] **PRO-08** A receita usa o preço vigente em cada compra (R03, R12). _(2026-12-30: 2 ingressos a R$ 100,00 e 1 a R$ 150,00, após mudar o preço, somam `R$ 350,00`, E2E-SALES-01 da F08)_
 - [x] **PRO-09** O check-in exibe a mensagem exata de cada situação, na ordem da lista (R10). _(2026-12-30: as cinco mensagens exatas, UI-ANSWER-01 a 06 da F07; em evento cancelado, código inexistente continua inválido e os demais resultam em `Evento cancelado`, UI-CANCELLED-01 a 04 da F07)_
 - [x] **PRO-10** O evento cancelado sai da vitrine e da API, recusa compras pela API (`404` com `event_not_available`) e não pode ser editado (R11). _(2026-12-30: evento cancelado fora da vitrine e da lista da API, compra pela API com `404` e `event_not_available`, edição recusada; E2E-CANCELLATION-02, API-SALES-03, API-SALES-04 e API-STATE-03 da F06)_
 - [x] **PRO-11** Após o cancelamento, confirmados ficam estornados e pendentes ficam cancelados em até 10 segundos, e continuam assim depois que o gateway responde (R11). _(2026-12-30: confirmados estornados e pendentes cancelados dentro de 10 segundos, WRK-STATUS-01; cartões 0003 e 0004 ainda cancelados 45 segundos após a compra, WRK-LATE-01 da F06)_
-- [ ] **PRO-12** Cada número do painel bate com o estado dos ingressos (R12).
+- [x] **PRO-12** Cada número do painel bate com o estado dos ingressos (R12). _(2026-12-30: os 6 números conferidos com compras dos dois canais, recusas, mudança de lotação, check-in e cancelamento, os 27 itens da F08 aprovados)_
 - [x] **PRO-13** Um organizador não vê dados de evento de outro, nem pela lista nem pelo endereço direto; participante e visitante não acessam a área de organizador (R13). _(2026-12-30: organizador B recebe 404 sem dados e não vê o evento na lista, participante recebe 403 e visitante vai ao login, API-ISOLATION-01 a 07 e API-ACCESS-01 a 05)_
 - [x] **PRO-14** Nome, local, lotação (inteiro, mínimo 1) e preço (maior que zero) são validados (R01). _(2026-12-30: campos vazios, lotação 0 e 1,5 e preço 0 e negativo recusados, sem gravar, UI-CREATE-03, UI-CREATE-04 e UI-EDIT-04)_
-- [ ] **PRO-15** Cada evento tem página de gestão com URL própria, com edição, publicação, cancelamento, check-in e painel (R04).
+- [x] **PRO-15** Cada evento tem página de gestão com URL própria, com edição, publicação, cancelamento, check-in e painel (R04). _(2026-12-30: URL própria com edição e publicação (F02), cancelamento (F06), check-in (F07) e painel (UI-FIGURES-01 da F08))_
 - [x] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai. _(2026-12-30: cadastro, saída e nova entrada pelo navegador, UI-SIGNUP-01 e E2E-ACCOUNT-01)_
 - [x] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos. _(2026-12-30: 0001, 0002 e 9999 respondidos entre 3,38 e 3,49 s; 0003 e 0004 em 33,12 s, WRK-SETTLEMENT-01 a 05)_
 - [x] **PRO-18** Cartão sem 16 dígitos é rejeitado antes de criar o ingresso, na vitrine e na API. _(2026-12-30: recusado sem criar ingresso na vitrine, UI-PURCHASE-04 da F03, e na API, API-PURCHASE-03 da F05)_
@@ -434,7 +434,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 - [x] **API-01** As três rotas seguem o contrato fixo: campos, status HTTP e códigos de erro. _(2026-12-30: campos, status e códigos conferidos nas três rotas, API-EVENTS, API-PURCHASE e API-TICKET da F05)_
 - [x] **API-02** Sem chave ou com chave inválida, as três rotas respondem `401` com `unauthorized`. _(2026-12-30: sem chave, com chave vazia e com chave errada, API-ACCESS-01 e 02 da F05)_
-- [ ] **API-03** Compras pela API contam na lotação, no painel, no check-in e no cancelamento como as da vitrine.
+- [x] **API-03** Compras pela API contam na lotação, no painel, no check-in e no cancelamento como as da vitrine. _(2026-12-30: compras da API contam na lotação e no painel, E2E-SALES-04 da F08; no check-in, E2E-CHECKIN-01 da F08; no cancelamento, X16 verificado na F06)_
 - [x] **API-04** Os erros da compra são verificados na ordem fixa: `401`, `422`, `404`, `409`. _(2026-12-30: API-ACCESS-03 e API-PURCHASE-06 a 10 da F05)_
 - [x] **API-05** A consulta de ingresso funciona para ingressos dos dois canais de venda. _(2026-12-30: ingresso da API e da vitrine consultados, API-TICKET-01 e E2E-TICKET-01 da F05)_
 
@@ -445,17 +445,17 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **ESP-03** O PRD tem critérios de aceite por feature e seção de fora de escopo. _(2026-12-30: 56 critérios por feature na seção 9 e fora de escopo na seção 7)_
 - [x] **ESP-04** Cada dependência do grafo tem pelo menos um critério cross-feature no PRD. _(2026-12-30: script conferiu as 21 dependências contra os critérios X01 a X26, nenhuma sem critério)_
 - [x] **ESP-05** Cada regra, de R01 a R13, é citada em pelo menos um critério do PRD. _(2026-12-30: script contou citações de R01 a R13 nos critérios, mínimo de 3 por regra)_
-- [ ] **ESP-06** Cada feature tem spec, plano e contrato.
-- [ ] **ESP-07** Cada contrato lista os pré-requisitos de ambiente e mapeia cada critério da feature a pelo menos um item verificável.
-- [ ] **ESP-08** Cada critério cross-feature do PRD aparece no mapeamento de pelo menos um contrato.
+- [x] **ESP-06** Cada feature tem spec, plano e contrato. _(2026-12-30: as 8 pastas `docs/F0*` têm `spec.md`, `plan.md` e `contract.md`)_
+- [x] **ESP-07** Cada contrato lista os pré-requisitos de ambiente e mapeia cada critério da feature a pelo menos um item verificável. _(2026-12-30: script nos 8 contratos: todos com pré-requisitos e os 56 critérios de feature ligados a itens que existem)_
+- [x] **ESP-08** Cada critério cross-feature do PRD aparece no mapeamento de pelo menos um contrato. _(2026-12-30: script nos 8 contratos: X01 a X26 presentes no mapeamento de ao menos um)_
 
 ### 5. Avaliação e estado
 
-- [ ] **AVA-01** Cada feature foi avaliada por um agente com contexto separado de quem a implementou.
-- [ ] **AVA-02** Cada feature tem pelo menos um relatório com data, commit avaliado, ferramenta, modelo e veredito por item com evidência.
-- [ ] **AVA-03** O relatório mais recente de cada feature aprova todos os itens do contrato.
-- [ ] **AVA-04** Nenhum relatório foi alterado depois do commit que o criou (cada um aparece em um único commit).
-- [ ] **AVA-05** O arquivo de estado lista todas as features como concluídas, com o caminho do relatório mais recente, e todos os caminhos existem.
+- [x] **AVA-01** Cada feature foi avaliada por um agente com contexto separado de quem a implementou. _(2026-12-30: os 11 relatórios das 8 features registram avaliação em subagente separado de quem implementou)_
+- [x] **AVA-02** Cada feature tem pelo menos um relatório com data, commit avaliado, ferramenta, modelo e veredito por item com evidência. _(2026-12-30: script nos 11 relatórios: todos com data, commit, ferramenta e modelo; veredito para cada item do contrato no mais recente de cada feature)_
+- [x] **AVA-03** O relatório mais recente de cada feature aprova todos os itens do contrato. _(2026-12-30: script comparou o relatório mais recente das 8 features com o contrato: 280 de 280 itens PASS)_
+- [x] **AVA-04** Nenhum relatório foi alterado depois do commit que o criou (cada um aparece em um único commit). _(2026-12-30: `git log` de cada um dos 11 relatórios mostra um único commit)_
+- [x] **AVA-05** O arquivo de estado lista todas as features como concluídas, com o caminho do relatório mais recente, e todos os caminhos existem. _(2026-12-30: script no `prd_progress.json`: 8 features `done`, cada uma com o caminho do relatório mais recente, todos existentes)_
 
 ### 6. Paralelismo e entrega
 
@@ -465,7 +465,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **ENT-04** README, "Como rodar": pré-requisitos e comandos de subir, derrubar e gates. _(2026-12-30: pré-requisitos e comandos no README, os mesmos exercitados na avaliação da F01)_
 - [x] **ENT-05** README, "Endereços": `$WEB` e `$API`. _(2026-12-30: `$WEB` e `$API` no README; produto no ar na `main` respondeu 200 nos dois, com o comando do README)_
 - [x] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro. _(2026-12-30: contas e chave no README, iguais às da seed verificada em CLI-SEED-01 e CLI-LIFECYCLE-04)_
-- [ ] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela.
+- [x] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela. _(2026-12-30: PRD, as 8 pastas de feature, arquivo de estado, `AGENTS.md` e PRs #5 e #6 no README; todos os caminhos existem)_
 - [x] **ENT-08** README, "Decisões": stack e por quê, R07 sob concorrência, resposta assíncrona do gateway e isolamento da avaliação. _(2026-12-30: stack, R07, gateway e isolamento da avaliação descritos no README e conferidos com o código)_
 
 ### 7. Rodada final: fluxo do avaliador

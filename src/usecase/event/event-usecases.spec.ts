@@ -36,6 +36,15 @@ const INVALID = {
   priceCents: Number.NaN,
 };
 
+const ZEROS = {
+  confirmed: 0,
+  pending: 0,
+  checkedIn: 0,
+  availableSeats: 0,
+  revenueCents: 0,
+  refunded: 0,
+};
+
 let events: EventInMemoryRepository;
 let tickets: TicketInMemoryRepository;
 let create: CreateEventUseCase;
@@ -280,6 +289,73 @@ describe("eventos de outro organizador", () => {
       id: eventId,
       ...details,
       status: "draft",
+      dashboard: { ...ZEROS, availableSeats: details.capacity },
+    });
+  });
+});
+
+describe("painel", () => {
+  async function newPublished(changes = {}) {
+    const details = { ...newEventDetails(), ...changes };
+    const { eventId } = await create.execute({ actorId: A, ...details });
+    await publish.execute({ actorId: A, eventId });
+    return { eventId, details };
+  }
+
+  type Changes = Partial<ReturnType<typeof newTicketProps>>;
+  const addTicket = (eventId: string, changes: Changes) =>
+    tickets.save(Ticket.restore({ ...newTicketProps(eventId), ...changes }));
+
+  const dashboardOf = async (eventId: string) =>
+    (await getManaged.execute({ actorId: A, eventId })).dashboard;
+
+  const checkedInAt = new Date("2030-06-16T00:30:00Z");
+
+  it("cada estado de ingresso conta so onde deve", async () => {
+    const { eventId } = await newPublished();
+    for (const buyer of [{}, { accountId: B, buyerEmail: null }]) {
+      for (const status of ["pending", "confirmed", "declined", "cancelled", "refunded"]) {
+        await addTicket(eventId, { ...buyer, status });
+      }
+      for (const status of ["confirmed", "refunded"]) {
+        await addTicket(eventId, { ...buyer, status, checkedInAt });
+      }
+    }
+    expect(await dashboardOf(eventId)).toEqual({
+      confirmed: 4,
+      pending: 2,
+      checkedIn: 2,
+      availableSeats: 94,
+      revenueCents: 40_000,
+      refunded: 4,
+    });
+  });
+
+  it("receita usa o preco de cada compra", async () => {
+    const { eventId, details } = await newPublished();
+    for (let count = 0; count < 2; count++) await addTicket(eventId, { status: "confirmed" });
+    await edit.execute({ actorId: A, eventId, ...details, priceCents: 15_000 });
+    expect((await dashboardOf(eventId)).revenueCents).toBe(20_000);
+    await addTicket(eventId, { status: "confirmed", pricePaidCents: 15_000 });
+    expect(await dashboardOf(eventId)).toMatchObject({ confirmed: 3, revenueCents: 35_000 });
+  });
+
+  it("evento cancelado zera tudo menos estornados", async () => {
+    const { eventId } = await newPublished();
+    await addTicket(eventId, { status: "confirmed", checkedInAt });
+    await addTicket(eventId, { status: "pending" });
+    await cancel.execute({ actorId: A, eventId });
+    expect(await dashboardOf(eventId)).toEqual({ ...ZEROS, refunded: 1 });
+  });
+
+  it("ingressos de outro evento nao entram", async () => {
+    const [target, other] = [await newPublished(), await newPublished()];
+    await addTicket(target.eventId, { status: "pending" });
+    await addTicket(other.eventId, { status: "confirmed", checkedInAt });
+    expect(await dashboardOf(target.eventId)).toEqual({
+      ...ZEROS,
+      pending: 1,
+      availableSeats: 99,
     });
   });
 });

@@ -3,6 +3,8 @@ import { expect, type Browser, type Page } from "@playwright/test";
 import { Client } from "pg";
 import { SEED_PASSWORD } from "../fixtures/accounts";
 import { newEventForm, type EventForm } from "../fixtures/events";
+import { newPurchaseBody, partnerHeaders } from "../fixtures/partner";
+import { CARDS } from "../fixtures/tickets";
 
 export async function fillLogin(page: Page, email: string, password = SEED_PASSWORD) {
   await page.getByLabel("E-mail").fill(email);
@@ -99,6 +101,42 @@ export type TicketRow = {
 /** Ingressos do evento, do mais antigo para o mais novo. */
 export const ticketsOf = (eventId: string) =>
   query<TicketRow>("select * from tickets where event_id = $1 order by purchased_at", [eventId]);
+
+export async function ticketRow(id: string) {
+  const [row] = await query<TicketRow>("select * from tickets where id = $1", [id]);
+  return row;
+}
+
+export const expectTicketStatus = (id: string, status: string, timeout = 5_000) =>
+  expect.poll(async () => (await ticketRow(id)).status, { timeout }).toBe(status);
+
+/** Compra pela API de parceiros. */
+export async function buyAsPartner(
+  eventId: string,
+  request: Page["request"],
+  card = CARDS.approvedFast,
+) {
+  const response = await request.post(`/api/partner/events/${eventId}/purchases`, {
+    headers: partnerHeaders(),
+    data: newPurchaseBody(card),
+  });
+  expect(response.status()).toBe(202);
+  return (await response.json()) as { ticketId: string; code: string };
+}
+
+export async function buyConfirmed(eventId: string, request: Page["request"]) {
+  const ticket = await buyAsPartner(eventId, request);
+  await expectTicketStatus(ticket.ticketId, "confirmed");
+  return ticket;
+}
+
+/** Compra na página pública do evento; quem usa já entrou como participante. */
+export async function buyOnShowcase(page: Page, eventId: string, card = CARDS.approvedFast) {
+  await page.goto(`/eventos/${eventId}`);
+  await page.getByLabel("Número do cartão").fill(card);
+  await page.getByRole("button", { name: "Comprar", exact: true }).click();
+  return page.locator(".codigo-ingresso").innerText();
+}
 
 /** Regra temporária no banco que recusa mudar os ingressos do evento. Devolve como desfazê-la. */
 export async function refuseTicketUpdates(eventId: string) {

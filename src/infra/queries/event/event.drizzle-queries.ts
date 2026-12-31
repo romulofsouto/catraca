@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { AccountId } from "@/src/domain/account/account-id.vo";
 import type { EventId } from "@/src/domain/event/event-id.vo";
 import type {
@@ -19,6 +19,22 @@ const EVENT_COLUMNS = {
   startsAt: events.startsAt,
   location: events.location,
   priceCents: events.priceCents,
+};
+
+/** Conta só as linhas da condição; em um evento sem ingressos, o resultado é zero. */
+const countWhere = (condition: SQL) =>
+  sql`count(*) filter (where ${condition})`.mapWith(Number);
+
+const IS_CONFIRMED = eq(tickets.status, "confirmed");
+
+const TICKET_TOTALS = {
+  confirmed: countWhere(IS_CONFIRMED),
+  pending: countWhere(eq(tickets.status, "pending")),
+  checkedIn: countWhere(sql`${IS_CONFIRMED} and ${tickets.checkedInAt} is not null`),
+  refunded: countWhere(eq(tickets.status, "refunded")),
+  // A soma chega como texto, porque passa de 32 bits; um número a representa sem perda.
+  revenueCents:
+    sql`coalesce(sum(${tickets.pricePaidCents}) filter (where ${IS_CONFIRMED}), 0)`.mapWith(Number),
 };
 
 const IS_ON_SALE = eq(events.status, "published");
@@ -51,10 +67,18 @@ export class EventDrizzleQueries implements EventQueries {
   }
 
   async findByOwner(id: EventId, ownerId: AccountId): Promise<ManagedEvent | null> {
+    // Uma só instrução, para o estado do evento e os ingressos serem do mesmo momento.
     const [row] = await currentDatabase(this.db)
-      .select({ ...EVENT_COLUMNS, capacity: events.capacity, status: events.status })
+      .select({
+        ...EVENT_COLUMNS,
+        capacity: events.capacity,
+        status: events.status,
+        tickets: TICKET_TOTALS,
+      })
       .from(events)
-      .where(and(eq(events.id, id.value), eq(events.ownerId, ownerId.value)));
+      .leftJoin(tickets, eq(tickets.eventId, events.id))
+      .where(and(eq(events.id, id.value), eq(events.ownerId, ownerId.value)))
+      .groupBy(events.id);
     return row ?? null;
   }
 
