@@ -445,9 +445,9 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **ESP-03** O PRD tem critérios de aceite por feature e seção de fora de escopo. _(2026-12-30: 56 critérios por feature na seção 9 e fora de escopo na seção 7)_
 - [x] **ESP-04** Cada dependência do grafo tem pelo menos um critério cross-feature no PRD. _(2026-12-30: script conferiu as 21 dependências contra os critérios X01 a X26, nenhuma sem critério)_
 - [x] **ESP-05** Cada regra, de R01 a R13, é citada em pelo menos um critério do PRD. _(2026-12-30: script contou citações de R01 a R13 nos critérios, mínimo de 3 por regra)_
-- [ ] **ESP-06** Cada feature tem spec, plano e contrato.
-- [ ] **ESP-07** Cada contrato lista os pré-requisitos de ambiente e mapeia cada critério da feature a pelo menos um item verificável.
-- [ ] **ESP-08** Cada critério cross-feature do PRD aparece no mapeamento de pelo menos um contrato.
+- [x] **ESP-06** Cada feature tem spec, plano e contrato. _(2026-12-30: as 8 pastas `docs/F0*` têm `spec.md`, `plan.md` e `contract.md`)_
+- [x] **ESP-07** Cada contrato lista os pré-requisitos de ambiente e mapeia cada critério da feature a pelo menos um item verificável. _(2026-12-30: script nos 8 contratos: todos com pré-requisitos e os 56 critérios de feature ligados a itens que existem)_
+- [x] **ESP-08** Cada critério cross-feature do PRD aparece no mapeamento de pelo menos um contrato. _(2026-12-30: script nos 8 contratos: X01 a X26 presentes no mapeamento de ao menos um)_
 
 ### 5. Avaliação e estado
 
