@@ -29,6 +29,8 @@ export const tickets = pgTable(
     }).notNull(),
     pricePaidCents: integer("price_paid_cents").notNull(),
     purchasedAt: timestamp("purchased_at", { withTimezone: true }).notNull(),
+    /** Hora da entrada. Fica vazia até o check-in e continua gravada depois do cancelamento. */
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
   },
   (table) => [
     unique("tickets_code_key").on(table.code),
@@ -51,6 +53,10 @@ export const tickets = pgTable(
     check(
       "tickets_buyer_check",
       sql`(${table.channel} = 'showcase' AND ${table.accountId} IS NOT NULL AND ${table.buyerEmail} IS NULL) OR (${table.channel} = 'partner' AND ${table.accountId} IS NULL AND ${table.buyerEmail} IS NOT NULL)`,
+    ),
+    check(
+      "tickets_checked_in_at_check",
+      sql`${table.checkedInAt} IS NULL OR ${table.status} IN ('confirmed', 'refunded')`,
     ),
     index("tickets_event_id_status_idx").on(table.eventId, table.status),
     index("tickets_account_id_purchased_at_idx").on(table.accountId, table.purchasedAt),

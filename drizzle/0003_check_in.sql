@@ -1,0 +1,2 @@
+ALTER TABLE "tickets" ADD COLUMN "checked_in_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "tickets" ADD CONSTRAINT "tickets_checked_in_at_check" CHECK ("tickets"."checked_in_at" IS NULL OR "tickets"."status" IN ('confirmed', 'refunded'));

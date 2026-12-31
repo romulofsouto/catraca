@@ -122,13 +122,13 @@ export class EventNotFoundError extends NotFoundError {
   }
 }
 
-/** Editar ou publicar um evento cancelado: o cancelamento não tem volta. */
+/** Editar, publicar ou fazer check-in em um evento cancelado: o cancelamento não tem volta. */
 export class EventCancelledError extends ConflictError {
   readonly code = "EVENT_CANCELLED";
   readonly status = 409;
 
   constructor() {
-    super("A cancelled event cannot change");
+    super("Event is cancelled");
   }
 }
 

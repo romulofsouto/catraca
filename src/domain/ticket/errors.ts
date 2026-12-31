@@ -47,3 +47,32 @@ export class TicketNotFoundError extends NotFoundError {
     super("Ticket not found");
   }
 }
+
+export class EmptyTicketCodeError extends DomainError {
+  readonly code = "EMPTY_TICKET_CODE";
+  readonly status = 422;
+
+  constructor() {
+    super("Ticket code is empty");
+  }
+}
+
+/** Só um ingresso confirmado passa pelo check-in. */
+export class TicketNotConfirmedError extends ConflictError {
+  readonly code = "TICKET_NOT_CONFIRMED";
+  readonly status = 409;
+
+  constructor() {
+    super("Ticket is not confirmed");
+  }
+}
+
+/** Cada ingresso libera a entrada de uma pessoa, uma vez. */
+export class TicketAlreadyCheckedInError extends ConflictError {
+  readonly code = "TICKET_ALREADY_CHECKED_IN";
+  readonly status = 409;
+
+  constructor() {
+    super("Ticket is already checked in");
+  }
+}

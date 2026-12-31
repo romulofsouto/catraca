@@ -33,5 +33,6 @@ export function newTicketProps(eventId: string) {
     status: "pending",
     pricePaidCents: 10_000,
     purchasedAt: new Date("2026-12-30T12:00:00Z"),
+    checkedInAt: null as Date | null,
   };
 }

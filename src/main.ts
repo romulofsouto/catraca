@@ -26,6 +26,7 @@ import { PublishEventUseCase } from "@/src/usecase/event/publish-event.usecase";
 import { AuthenticatePartnerUseCase } from "@/src/usecase/partner/authenticate-partner.usecase";
 import { EndSessionUseCase } from "@/src/usecase/session/end-session.usecase";
 import { GetCurrentAccountUseCase } from "@/src/usecase/session/get-current-account.usecase";
+import { CheckInTicketUseCase } from "@/src/usecase/ticket/check-in-ticket.usecase";
 import { GetTicketUseCase } from "@/src/usecase/ticket/get-ticket.usecase";
 import { ListPurchasedTicketsUseCase } from "@/src/usecase/ticket/list-purchased-tickets.usecase";
 import { PurchaseTicketUseCase } from "@/src/usecase/ticket/purchase-ticket.usecase";
@@ -76,6 +77,7 @@ function build() {
     listEventsOnSale: new ListEventsOnSaleUseCase(eventQueries),
     getEventOnSale: new GetEventOnSaleUseCase(eventQueries),
     purchaseTicket: new PurchaseTicketUseCase(unitOfWork, events, tickets, gateway),
+    checkInTicket: new CheckInTicketUseCase(unitOfWork, events, tickets),
     listPurchasedTickets: new ListPurchasedTicketsUseCase(new PurchasedTicketDrizzleQueries(db)),
     paymentAnswers: new SimulatedPaymentAnswers(db, (answer) => settleTicket.execute(answer)),
   };
