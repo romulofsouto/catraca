@@ -60,7 +60,7 @@ a.evento{color:var(--tinta)}
 .ingresso .corpo-ing{padding:16px;display:grid;gap:6px;overflow-wrap:anywhere}
 .ingresso .canhoto{border-top:3px dashed var(--borda-forte);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .painel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.num{background:var(--superficie-2);border-radius:var(--raio-m);padding:12px;display:grid;gap:2px}
+.num{background:var(--superficie-2);border-radius:var(--raio-m);padding:12px;display:grid;gap:2px;align-content:start}
 .num span{font-size:14px;font-weight:700;color:var(--tinta-suave)}
 .num b{font:800 24px/34px var(--font-titulo);white-space:nowrap;font-variant-numeric:tabular-nums}
 .num.longo{grid-column:1/-1}

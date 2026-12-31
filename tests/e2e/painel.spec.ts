@@ -1,10 +1,13 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { ORGANIZER_A, PARTICIPANT } from "../fixtures/accounts";
+import { ORGANIZER_A, ORGANIZER_B, PARTICIPANT } from "../fixtures/accounts";
+import { newPurchaseBody, partnerHeaders } from "../fixtures/partner";
 import { CARDS } from "../fixtures/tickets";
 import {
   buyAsPartner,
   buyConfirmed,
   buyOnShowcase,
+  cancelEvent,
+  captureAction,
   checkIn,
   checkInSection,
   createEvent,
@@ -16,6 +19,7 @@ import {
   lowContrastTexts,
   publishEvent,
   query,
+  sessionOf,
   ticketsOf,
 } from "./support";
 
@@ -28,6 +32,7 @@ const LABELS = [
   "Estornados",
 ];
 
+const save = (page: Page) => page.getByRole("button", { name: "Salvar alterações" }).click();
 const panel = (page: Page) => page.getByRole("region", { name: "Painel" });
 const codeField = (page: Page) => page.getByLabel("Código do ingresso");
 
@@ -91,6 +96,99 @@ test.describe("números", () => {
     await mixedEvent(page, browser);
     await expectFigures(page, ["2", "1", "1", "97", "R$ 200,00", "0"]);
   });
+
+  test("vagas iguais às da API de parceiros", async ({ page }) => {
+    const event = await publishedEvent(page);
+    await buyConfirmed(event.id, page.request);
+    await buyAsPartner(event.id, page.request, CARDS.approvedSlow);
+    await page.reload();
+    await expectFigures(page, ["1", "1", "0", "98", "R$ 100,00", "0"]);
+    const response = await page.request.get("/api/partner/events", { headers: partnerHeaders() });
+    const events = (await response.json()) as { id: string; availableSeats: number }[];
+    expect(events.find(({ id }) => id === event.id)?.availableSeats).toBe(98);
+  });
+});
+
+test.describe("edição", () => {
+  test("a lotação muda as vagas pela mesma diferença, ao salvar", async ({ page }) => {
+    const event = await publishedEvent(page, { capacity: "87", price: "123,45" });
+    await buyConfirmed(event.id, page.request);
+    await page.goto(event.path);
+    await expectFigures(page, ["1", "0", "0", "86", "R$ 123,45", "0"]);
+    const expectSamePage = await watchReload(page);
+    for (const [capacity, seats] of [
+      ["97", "96"],
+      ["1", "0"],
+    ]) {
+      await fillEvent(page, { capacity });
+      await save(page);
+      await expectFigures(page, ["1", "0", "0", seats, "R$ 123,45", "0"]);
+    }
+    await expectSamePage();
+
+    // Duas vagas ocupadas: a lotação 1 é recusada e nenhum número muda.
+    await fillEvent(page, { capacity: "87" });
+    await save(page);
+    await expectFigures(page, ["1", "0", "0", "86", "R$ 123,45", "0"]);
+    await buyConfirmed(event.id, page.request);
+    await page.reload();
+    await fillEvent(page, { capacity: "1" });
+    await save(page);
+    await expect(page.getByLabel(EVENT_LABELS.capacity)).toHaveAccessibleDescription(
+      "A lotação não pode ser menor que as vagas ocupadas (2)",
+    );
+    await expectFigures(page, ["2", "0", "0", "85", "R$ 246,90", "0"]);
+  });
+
+  test("a receita usa o preço de cada compra", async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    const event = await publishedEvent(page);
+    await buyOnShowcase(await participantPage(browser), event.id);
+    await buyConfirmed(event.id, page.request);
+    const [{ id }] = await ticketsOf(event.id);
+    await expectTicketStatus(id, "confirmed");
+    await fillEvent(page, { price: "150,00" });
+    await save(page);
+    await expectFigures(page, ["2", "0", "0", "98", "R$ 200,00", "0"]);
+    await buyConfirmed(event.id, page.request);
+    await page.reload();
+    await expectFigures(page, ["3", "0", "0", "97", "R$ 350,00", "0"]);
+  });
+});
+
+test.describe("pagamento", () => {
+  test("um cartão lento conta como pendente até ser recusado", async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    const event = await publishedEvent(page);
+    const before = ["0", "0", "0", "100", "R$ 0,00", "0"];
+    await expectFigures(page, before);
+    await buyOnShowcase(await participantPage(browser), event.id, CARDS.declinedSlow);
+    await page.reload();
+    await expectFigures(page, ["0", "1", "0", "99", "R$ 0,00", "0"]);
+    const [{ id }] = await ticketsOf(event.id);
+    await expectTicketStatus(id, "declined", 20_000);
+    await page.reload();
+    await expectFigures(page, before);
+  });
+
+  test("30 compras simultâneas em 5 vagas", async ({ page }) => {
+    const event = await publishedEvent(page, { capacity: "5" });
+    const statuses = await Promise.all(
+      Array.from({ length: 30 }, async () => {
+        const response = await page.request.post(`/api/partner/events/${event.id}/purchases`, {
+          headers: partnerHeaders(),
+          data: newPurchaseBody(),
+        });
+        return response.status();
+      }),
+    );
+    expect(statuses.filter((status) => status === 202)).toHaveLength(5);
+    expect(statuses.filter((status) => status === 409)).toHaveLength(25);
+    await expect(async () => {
+      await page.reload();
+      await expectFigures(page, ["5", "0", "0", "0", "R$ 500,00", "0"], 500);
+    }).toPass({ timeout: 10_000 });
+  });
 });
 
 test.describe("check-in", () => {
@@ -122,6 +220,117 @@ test.describe("check-in", () => {
       }
     }
     await expectSamePage();
+  });
+
+  test("a entrada fica depois de recarregar, e as recusas não mudam nada", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(60_000);
+    const { admittedCode, confirmed, declined } = await mixedEvent(page, browser);
+    // Só este número: a resposta do cartão lento pode mudar os outros durante o teste.
+    const checkIns = panel(page).locator(".num").nth(2);
+    for (const [code, message] of [
+      [admittedCode, "Ingresso já utilizado"],
+      [declined.code, "Ingresso não confirmado"],
+      ["ZZZZZZZZ", "Ingresso inválido para este evento"],
+    ]) {
+      await checkIn(page, code, message);
+      await page.reload();
+      await expect(checkIns).toHaveText("Check-ins1");
+    }
+    await checkIn(page, confirmed.code, "Entrada liberada");
+    await expect(checkIns).toHaveText("Check-ins2");
+    await page.reload();
+    await expect(checkIns).toHaveText("Check-ins2");
+  });
+});
+
+test.describe("cancelamento", () => {
+  test("só os estornados ficam, também depois da resposta do cartão lento", async ({ page }) => {
+    test.setTimeout(60_000);
+    const event = await publishedEvent(page);
+    const { code } = await buyConfirmed(event.id, page.request);
+    await checkIn(page, code, "Entrada liberada");
+    const { ticketId } = await buyAsPartner(event.id, page.request, CARDS.approvedSlow);
+    await page.reload();
+    await expectFigures(page, ["1", "1", "1", "98", "R$ 100,00", "0"]);
+    const expectSamePage = await watchReload(page);
+    await cancelEvent(page);
+    const final = ["0", "0", "0", "0", "R$ 0,00", "1"];
+    await expectFigures(page, final);
+    await expectSamePage();
+
+    // A resposta do gateway chega depois e não muda nada.
+    await expect
+      .poll(
+        async () => {
+          const [charge] = await query<{ answered_at: Date | null }>(
+            "select answered_at from simulated_charges where ticket_id = $1",
+            [ticketId],
+          );
+          return charge.answered_at;
+        },
+        { timeout: 20_000 },
+      )
+      .not.toBeNull();
+    await page.reload();
+    await expectFigures(page, final);
+  });
+});
+
+test.describe("acesso", () => {
+  test("visitante, participante e outro organizador não recebem nenhum número", async ({
+    page,
+    browser,
+    request,
+  }) => {
+    test.setTimeout(60_000);
+    const event = await publishedEvent(page, { capacity: "87", price: "123,45" });
+    await buyConfirmed(event.id, page.request);
+    await page.goto(event.path);
+    await fillEvent(page, { capacity: "90" });
+    const edit = await captureAction(page, event.path, () => save(page));
+
+    const expectNoFigure = (body: string) => {
+      for (const text of ["Confirmados", "Vagas disponíveis", "Receita", "123,45"]) {
+        expect(body).not.toContain(text);
+      }
+    };
+    const open = async (cookie: string) => {
+      const response = await request.get(event.path, { headers: { cookie }, maxRedirects: 0 });
+      const body = await response.text();
+      expectNoFigure(body);
+      return { response, body };
+    };
+
+    const visitor = await open("");
+    expect(visitor.response.status()).toBe(307);
+    expect(decodeURIComponent(visitor.response.headers().location)).toBe(
+      `/entrar?voltar=${event.path}`,
+    );
+    const participant = await open(await sessionOf(browser, PARTICIPANT));
+    expect(participant.response.status()).toBe(403);
+    expect(participant.body).toContain("Acesso restrito a organizadores");
+    const cookie = await sessionOf(browser, ORGANIZER_B);
+    const other = await open(cookie);
+    expect(other.response.status()).toBe(404);
+    expect(other.body).toContain("Evento não encontrado");
+    expect(other.body).not.toContain(event.name);
+
+    const action = await request.post(edit.url, {
+      data: edit.data,
+      headers: { ...edit.headers, cookie },
+    });
+    expect(action.status()).toBe(404);
+    expectNoFigure(await action.text());
+
+    const showcase = await request.get(`/eventos/${event.id}`);
+    expect(showcase.status()).toBe(200);
+    const body = await showcase.text();
+    for (const text of ["Confirmados", "Vagas disponíveis", "Receita"]) {
+      expect(body).not.toContain(text);
+    }
   });
 });
 
