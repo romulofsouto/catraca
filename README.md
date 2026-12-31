@@ -62,7 +62,7 @@ Chave de parceiro: `catraca-parceiro-local`.
 | F04, meus ingressos: spec, plano, contrato e relatórios | [docs/F04-my-tickets/](docs/F04-my-tickets/) |
 | F05, API de parceiros: spec, plano, contrato e relatório | [docs/F05-partner-api/](docs/F05-partner-api/) |
 | F06, cancelamento de evento: spec, plano, contrato e relatório | [docs/F06-event-cancellation/](docs/F06-event-cancellation/) |
-| F07, check-in: spec, plano e contrato | [docs/F07-check-in/](docs/F07-check-in/) |
+| F07, check-in: spec, plano, contrato e relatório | [docs/F07-check-in/](docs/F07-check-in/) |
 | PRs da wave paralela (F04 e F05) | [#6, meus ingressos](https://github.com/romulofsouto/catraca/pull/6) e [#5, API de parceiros](https://github.com/romulofsouto/catraca/pull/5) |
 | Arquivo de estado das features | [prd_progress.json](prd_progress.json) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
