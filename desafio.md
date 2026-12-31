@@ -451,11 +451,11 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 ### 5. Avaliação e estado
 
-- [ ] **AVA-01** Cada feature foi avaliada por um agente com contexto separado de quem a implementou.
-- [ ] **AVA-02** Cada feature tem pelo menos um relatório com data, commit avaliado, ferramenta, modelo e veredito por item com evidência.
-- [ ] **AVA-03** O relatório mais recente de cada feature aprova todos os itens do contrato.
-- [ ] **AVA-04** Nenhum relatório foi alterado depois do commit que o criou (cada um aparece em um único commit).
-- [ ] **AVA-05** O arquivo de estado lista todas as features como concluídas, com o caminho do relatório mais recente, e todos os caminhos existem.
+- [x] **AVA-01** Cada feature foi avaliada por um agente com contexto separado de quem a implementou. _(2026-12-30: os 11 relatórios das 8 features registram avaliação em subagente separado de quem implementou)_
+- [x] **AVA-02** Cada feature tem pelo menos um relatório com data, commit avaliado, ferramenta, modelo e veredito por item com evidência. _(2026-12-30: script nos 11 relatórios: todos com data, commit, ferramenta e modelo; veredito para cada item do contrato no mais recente de cada feature)_
+- [x] **AVA-03** O relatório mais recente de cada feature aprova todos os itens do contrato. _(2026-12-30: script comparou o relatório mais recente das 8 features com o contrato: 280 de 280 itens PASS)_
+- [x] **AVA-04** Nenhum relatório foi alterado depois do commit que o criou (cada um aparece em um único commit). _(2026-12-30: `git log` de cada um dos 11 relatórios mostra um único commit)_
+- [x] **AVA-05** O arquivo de estado lista todas as features como concluídas, com o caminho do relatório mais recente, e todos os caminhos existem. _(2026-12-30: script no `prd_progress.json`: 8 features `done`, cada uma com o caminho do relatório mais recente, todos existentes)_
 
 ### 6. Paralelismo e entrega
 
@@ -465,7 +465,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **ENT-04** README, "Como rodar": pré-requisitos e comandos de subir, derrubar e gates. _(2026-12-30: pré-requisitos e comandos no README, os mesmos exercitados na avaliação da F01)_
 - [x] **ENT-05** README, "Endereços": `$WEB` e `$API`. _(2026-12-30: `$WEB` e `$API` no README; produto no ar na `main` respondeu 200 nos dois, com o comando do README)_
 - [x] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro. _(2026-12-30: contas e chave no README, iguais às da seed verificada em CLI-SEED-01 e CLI-LIFECYCLE-04)_
-- [ ] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela.
+- [x] **ENT-07** README, "Mapa dos artefatos": PRD, pasta de cada feature, arquivo de estado, `AGENTS.md` e links dos PRs da wave paralela. _(2026-12-30: PRD, as 8 pastas de feature, arquivo de estado, `AGENTS.md` e PRs #5 e #6 no README; todos os caminhos existem)_
 - [x] **ENT-08** README, "Decisões": stack e por quê, R07 sob concorrência, resposta assíncrona do gateway e isolamento da avaliação. _(2026-12-30: stack, R07, gateway e isolamento da avaliação descritos no README e conferidos com o código)_
 
 ### 7. Rodada final: fluxo do avaliador
