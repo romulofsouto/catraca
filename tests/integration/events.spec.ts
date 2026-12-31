@@ -131,6 +131,7 @@ describe("eventos no PostgreSQL", () => {
       capacity,
       priceCents,
       status,
+      tickets: { confirmed: 0, pending: 0, checkedIn: 0, refunded: 0, revenueCents: 0 },
     });
     await expect(queries.findByOwner(EventId.from(id), B)).resolves.toBeNull();
     await expect(queries.findByOwner(EventId.from(other.id), A)).resolves.toBeNull();

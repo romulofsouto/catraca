@@ -6,14 +6,15 @@ import type {
   EventQueries,
   ManagedEvent,
   OwnedEvent,
+  TicketTotals,
 } from "@/src/domain/event/event.queries";
-import type { TicketRepository } from "@/src/domain/ticket/ticket.repository";
 import type { EventInMemoryRepository } from "@/src/infra/repository/event/event.in-memory-repository";
+import type { TicketInMemoryRepository } from "@/src/infra/repository/ticket/ticket.in-memory-repository";
 
 export class EventInMemoryQueries implements EventQueries {
   constructor(
     private readonly events: EventInMemoryRepository,
-    private readonly tickets: TicketRepository,
+    private readonly tickets: TicketInMemoryRepository,
   ) {}
 
   async listOnSale(): Promise<EventOnSale[]> {
@@ -37,7 +38,20 @@ export class EventInMemoryQueries implements EventQueries {
     const event = this.events.items.get(id.value);
     if (!event?.isOwnedBy(ownerId)) return null;
     const { name, startsAt, location, capacity, priceCents, status } = event;
-    return { id: event.id, name, startsAt, location, capacity, priceCents, status };
+    const tickets = this.totalsOf(event.id);
+    return { id: event.id, name, startsAt, location, capacity, priceCents, status, tickets };
+  }
+
+  private totalsOf(eventId: string): TicketTotals {
+    const all = [...this.tickets.items.values()].filter((ticket) => ticket.eventId === eventId);
+    const confirmed = all.filter(({ status }) => status === "confirmed");
+    return {
+      confirmed: confirmed.length,
+      pending: all.filter(({ status }) => status === "pending").length,
+      checkedIn: confirmed.filter(({ checkedInAt }) => checkedInAt).length,
+      refunded: all.filter(({ status }) => status === "refunded").length,
+      revenueCents: confirmed.reduce((sum, { pricePaidCents }) => sum + pricePaidCents, 0),
+    };
   }
 
   private async toEventOnSale(event: Event): Promise<EventOnSale> {

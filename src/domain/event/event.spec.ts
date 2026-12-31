@@ -161,6 +161,7 @@ describe("Event", () => {
   });
 
   it("vagas disponiveis sao zero em evento cancelado", () => {
+    expect(restore("draft").availableSeats(0)).toBe(100);
     expect(restore("published").availableSeats(0)).toBe(100);
     expect(restore("published").availableSeats(99)).toBe(1);
     expect(restore("published").availableSeats(100)).toBe(0);

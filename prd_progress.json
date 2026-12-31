@@ -127,12 +127,12 @@
         "F06",
         "F07"
       ],
-      "status": "pending",
+      "status": "implementing",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-12-30T13:43:14Z",
+      "started_at": "2026-12-31T01:29:03Z",
+      "updated_at": "2026-12-31T01:29:03Z",
       "completed_at": null
     }
   }

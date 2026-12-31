@@ -1,4 +1,5 @@
 import { AccountId } from "@/src/domain/account/account-id.vo";
+import { availableSeats } from "./available-seats";
 import { EventCapacity } from "./event-capacity.vo";
 import { EventId } from "./event-id.vo";
 import { EventLocation } from "./event-location.vo";
@@ -97,10 +98,9 @@ export class Event {
     this._status = EventStatus.cancelled();
   }
 
-  /** Vagas ainda à venda. Um evento cancelado não tem nenhuma. */
+  /** Vagas ainda à venda. */
   availableSeats(occupiedSeats: number): number {
-    if (this.isCancelled) return 0;
-    return this.capacity - occupiedSeats;
+    return availableSeats(this, occupiedSeats);
   }
 
   /** Só publicados são vendidos, mesmo depois do início. */
