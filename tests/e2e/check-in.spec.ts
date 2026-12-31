@@ -239,6 +239,58 @@ test.describe("evento cancelado", () => {
   });
 });
 
+test.describe("ingressos dos dois canais", () => {
+  /** A consulta de ingresso, como o parceiro a vê. */
+  async function partnerView(page: Page, id: string) {
+    const response = await page.request.get(`/api/partner/tickets/${id}`, {
+      headers: partnerHeaders(),
+    });
+    expect(response.status()).toBe(200);
+    return response.json();
+  }
+
+  test("vitrine: pendente não entra, e confirmado entra", async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    const event = await createEvent(page);
+    await publishEvent(page);
+    const participant = await (await browser.newContext()).newPage();
+    await logIn(participant, PARTICIPANT);
+    await participant.goto(`/eventos/${event.id}`);
+    await participant.getByLabel("Número do cartão").fill(CARDS.approvedSlow);
+    await participant.getByRole("button", { name: "Comprar", exact: true }).click();
+    const code = await participant.locator(".codigo-ingresso").innerText();
+    const [{ id }] = await ticketsOf(event.id);
+
+    await checkIn(page, code, NOT_CONFIRMED);
+    expect(await partnerView(page, id)).toMatchObject({ status: "pending", checkedIn: false });
+    await expectStatus(id, "confirmed", 20_000);
+    await checkIn(page, code, ADMITTED);
+    await participant.goto("/meus-ingressos");
+    const item = participant.getByRole("article").filter({ hasText: code });
+    await expect(item.locator(".selo")).toContainText("confirmado");
+
+    // Depois do cancelamento, nem este nem um comprado pela API entram.
+    const partner = await buyConfirmed(event.id, page.request);
+    await cancelEvent(page);
+    for (const refused of [code, partner.code]) await checkIn(page, refused, CANCELLED);
+    expect(await partnerView(page, id)).toMatchObject({ status: "refunded", checkedIn: true });
+    expect(await partnerView(page, partner.ticketId)).toMatchObject({
+      status: "refunded",
+      checkedIn: false,
+    });
+  });
+
+  test("parceiro: a consulta passa a informar o check-in, com o mesmo estado", async ({ page }) => {
+    const { event, ticketId, code } = await doorEvent(page);
+    const before = { ticketId, code, eventId: event.id, status: "confirmed", checkedIn: false };
+    expect(await partnerView(page, ticketId)).toStrictEqual(before);
+    await checkIn(page, code, ADMITTED);
+    expect(await partnerView(page, ticketId)).toStrictEqual({ ...before, checkedIn: true });
+    await checkIn(page, code, USED);
+    expect(await partnerView(page, ticketId)).toStrictEqual({ ...before, checkedIn: true });
+  });
+});
+
 test.describe("falha", () => {
   test("ninguém entra, o código fica no campo e o mesmo botão tenta de novo", async ({ page }) => {
     const { event, ticketId, code } = await doorEvent(page);
