@@ -18,8 +18,10 @@ import {
   fillEvent,
   fillSignUp,
   logIn,
+  lowContrastTexts,
   publishEvent,
   query,
+  refuseTicketUpdates,
   sessionOf,
   ticketsOf,
 } from "./support";
@@ -185,19 +187,8 @@ test.describe("falha", () => {
     const ticketStatus = async () => (await ticketsOf(event.id))[0].status;
     await expect.poll(ticketStatus, { timeout: 5_000 }).toBe("confirmed");
 
-    // Uma regra temporária no banco recusa mudar os ingressos deste evento.
-    const rule = `falha_${randomUUID().replaceAll("-", "")}`;
-    await query(
-      `create function ${rule}() returns trigger language plpgsql as
-       $$ begin raise exception 'ingressos bloqueados'; end $$`,
-      [],
-    );
+    const restore = await refuseTicketUpdates(event.id);
     try {
-      await query(
-        `create trigger ${rule} before update on tickets for each row
-         when (old.event_id = '${event.id}') execute function ${rule}()`,
-        [],
-      );
       await cancelButton(page).click();
       await confirmButton(page).click();
       await expect(dialog(page).getByRole("alert")).toHaveText(FAILURE);
@@ -214,7 +205,7 @@ test.describe("falha", () => {
       await confirmButton(page).click();
       await expect(dialog(page).getByRole("alert")).toHaveText(FAILURE);
     } finally {
-      await query(`drop function ${rule}() cascade`, []);
+      await restore();
     }
 
     await confirmButton(page).click();
@@ -424,53 +415,6 @@ test.describe("efeitos nas outras páginas e na API", () => {
     expect(await ticketsOf(event.id)).toEqual(expected);
   });
 });
-
-/** Textos visíveis de um trecho da página com contraste abaixo do limite da WCAG 2.2 AA. */
-async function lowContrastTexts(page: Page, selector: string) {
-  return page.locator(selector).evaluate((root) => {
-    type Color = [number, number, number, number];
-    const parse = (value: string): Color => {
-      const [r, g, b, a = 1] = value.match(/[\d.]+/g)!.map(Number);
-      return [r, g, b, a];
-    };
-    const over = (top: Color, bottom: Color, opacity = 1): Color => {
-      const alpha = top[3] * opacity;
-      const mix = (index: number) => top[index] * alpha + bottom[index] * (1 - alpha);
-      return [mix(0), mix(1), mix(2), 1];
-    };
-    const luminance = (color: Color) => {
-      const [r, g, b] = color.slice(0, 3).map((channel) => {
-        const value = channel / 255;
-        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const backgroundOf = (element: Element | null): Color => {
-      if (!element) return [255, 255, 255, 1];
-      const color = parse(getComputedStyle(element).backgroundColor);
-      return color[3] === 1 ? color : over(color, backgroundOf(element.parentElement));
-    };
-
-    let checked = 0;
-    const low: string[] = [];
-    for (const element of [root, ...root.querySelectorAll<HTMLElement>("*")]) {
-      const hasText = [...element.childNodes].some(
-        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
-      );
-      if (!(hasText || element instanceof HTMLInputElement) || !element.checkVisibility()) continue;
-      const style = getComputedStyle(element);
-      const background = backgroundOf(element);
-      const text = over(parse(style.color), background, Number(style.opacity));
-      const [light, dark] = [luminance(text), luminance(background)].sort((a, b) => b - a);
-      const ratio = (light + 0.05) / (dark + 0.05);
-      const size = parseFloat(style.fontSize);
-      const large = size > 24 || (size > 18.66 && Number(style.fontWeight) >= 700);
-      checked += 1;
-      if (ratio < (large ? 3 : 4.5)) low.push(`${element.textContent}: ${ratio.toFixed(2)}`);
-    }
-    return { checked: checked > 0, low };
-  });
-}
 
 test.describe("aparência", () => {
   test("publicado, com o diálogo e cancelado cabem em 320px e 1280px", async ({ page }) => {

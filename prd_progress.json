@@ -108,13 +108,13 @@
         "F05",
         "F06"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-12-30T13:43:14Z",
-      "completed_at": null
+      "report_path": "docs/F07-check-in/eval-report-2026-12-31T00-33-53Z.md",
+      "started_at": "2026-12-31T00:18:34Z",
+      "updated_at": "2026-12-31T00:45:13Z",
+      "completed_at": "2026-12-31T00:45:13Z"
     },
     "F08": {
       "name": "Event Dashboard",

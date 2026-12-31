@@ -47,7 +47,7 @@ a.btn{color:var(--sobre-primaria)}
 .aviso{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:var(--raio-m);font-weight:700}
 .aviso.ok{background:var(--sucesso-fundo);color:var(--sucesso)}.aviso.nao{background:var(--perigo-fundo);color:var(--perigo)}
 .aviso.info{background:var(--neutro-fundo);color:var(--neutro)}
-.checkin{display:flex;align-items:center;gap:16px;padding:20px 16px;border-radius:var(--raio-g);font:800 24px/30px var(--font-titulo)}
+.checkin{display:flex;align-items:center;gap:16px;padding:20px 16px;border-radius:var(--raio-g);font:800 24px/30px var(--font-titulo);overflow-wrap:anywhere}
 .checkin svg{flex:none}
 .checkin.ok{background:var(--sucesso-fundo);color:var(--sucesso);border:3px solid currentColor}
 .checkin.nao{background:var(--perigo-fundo);color:var(--perigo);border:3px dashed currentColor}

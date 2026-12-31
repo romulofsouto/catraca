@@ -8,6 +8,7 @@ export type GetTicketOutput = {
   code: string;
   eventId: string;
   status: TicketStatusName;
+  /** Continua verdadeiro se o evento for cancelado depois da entrada. */
   checkedIn: boolean;
 };
 
@@ -17,7 +18,6 @@ export function toOutput(ticket: Ticket): GetTicketOutput {
     code: ticket.code,
     eventId: ticket.eventId,
     status: ticket.status,
-    // O check-in chega com a F07. Até lá, nenhum ingresso passou por ele.
-    checkedIn: false,
+    checkedIn: ticket.checkedInAt !== null,
   };
 }

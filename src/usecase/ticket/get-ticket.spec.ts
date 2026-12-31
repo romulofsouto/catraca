@@ -38,6 +38,20 @@ describe("consultar ingresso", () => {
     }
   });
 
+  it("check-in aparece sem mudar o estado, e cancelar mantem o registro do check-in", async () => {
+    const props = { ...newTicketProps(EventId.generate().value), status: "confirmed" };
+    const ticket = Ticket.restore(props);
+    await tickets.save(ticket);
+    const read = () => getTicket.execute({ ticketId: props.id });
+    expect(await read()).toMatchObject({ status: "confirmed", checkedIn: false });
+    ticket.checkIn();
+    await tickets.save(ticket);
+    expect(await read()).toMatchObject({ status: "confirmed", checkedIn: true });
+
+    await tickets.cancelByEvent(EventId.from(props.eventId));
+    expect(await read()).toMatchObject({ status: "refunded", checkedIn: true });
+  });
+
   it("ingresso que nunca existiu", async () => {
     await expect(getTicket.execute({ ticketId: TicketId.generate().value })).rejects.toThrow(
       TicketNotFoundError,

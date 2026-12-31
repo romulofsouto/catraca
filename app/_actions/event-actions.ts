@@ -1,6 +1,7 @@
 "use server";
 
 import { notFound, redirect } from "next/navigation";
+import { toAdmittedState, toRefusedState, type CheckInState } from "@/app/_lib/check-in-form";
 import { describeError } from "@/app/_lib/describe-error";
 import {
   readEventForm,
@@ -18,7 +19,7 @@ import {
 import { readText } from "@/app/_lib/form-data";
 import { refreshPages } from "@/app/_lib/refresh-pages";
 import { requireOrganizer } from "@/app/_lib/session";
-import { EventNotFoundError } from "@/src/domain/event/errors";
+import { EventCancelledError, EventNotFoundError } from "@/src/domain/event/errors";
 import { getDependencies } from "@/src/main";
 
 export async function createEvent(
@@ -106,4 +107,29 @@ export async function cancelEvent(
   }
   refreshPages();
   return state;
+}
+
+export async function checkInTicket(
+  _previous: CheckInState,
+  formData: FormData,
+): Promise<CheckInState> {
+  const eventId = readText(formData, "eventId");
+  // Fora do `try`, como no cancelamento.
+  const { id: actorId } = await requireOrganizer(`/organizador/eventos/${eventId}`);
+  const code = readText(formData, "code");
+
+  try {
+    await getDependencies().checkInTicket.execute({ actorId, eventId, code });
+  } catch (error) {
+    if (error instanceof EventNotFoundError) notFound();
+    const state = toRefusedState(error, code);
+    if (state.failure) {
+      console.error(`Falha no check-in do evento ${eventId}: ${describeError(error)}`);
+    }
+    // A página pode ter sido aberta antes do cancelamento: leva-a ao estado atual.
+    if (error instanceof EventCancelledError) refreshPages();
+    return state;
+  }
+  // Sem renovar a página, para não perder o que foi digitado no formulário de edição.
+  return toAdmittedState(code);
 }

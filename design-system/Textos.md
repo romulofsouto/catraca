@@ -62,6 +62,12 @@ Fora do PRD, aprovados para cancelar eventos:
 
 Cancelar este evento? · Os ingressos confirmados serão estornados e os pendentes, cancelados. Esta ação não pode ser desfeita. · Manter evento · Cancelando… · Evento cancelado (mensagem de sucesso)
 
+## Aprovados na F07
+
+Fora do PRD, aprovados para o check-in:
+
+Check-in · Código do ingresso · Validando…
+
 ## Propostos (não estão no PRD; aprove ou troque)
 
-Código do ingresso · Check-in · Painel
+Painel

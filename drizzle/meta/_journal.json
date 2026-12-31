@@ -22,6 +22,13 @@
       "when": 1798658900435,
       "tag": "0002_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798676342754,
+      "tag": "0003_check_in",
+      "breakpoints": true
     }
   ]
 }

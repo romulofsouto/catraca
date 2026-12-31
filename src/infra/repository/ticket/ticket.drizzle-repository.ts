@@ -1,5 +1,6 @@
 import { and, count, eq, inArray, sql } from "drizzle-orm";
 import type { EventId } from "@/src/domain/event/event-id.vo";
+import type { TicketCode } from "@/src/domain/ticket/ticket-code.vo";
 import type { TicketId } from "@/src/domain/ticket/ticket-id.vo";
 import {
   OCCUPYING_STATUSES,
@@ -24,13 +25,24 @@ export class TicketDrizzleRepository implements TicketRepository {
     return row ? TicketMapper.toDomain(row) : null;
   }
 
-  /** Depois da compra, só o estado do ingresso muda. */
+  async findByCode(eventId: EventId, code: TicketCode): Promise<Ticket | null> {
+    const [row] = await currentDatabase(this.db)
+      .select()
+      .from(tickets)
+      .where(and(eq(tickets.eventId, eventId.value), eq(tickets.code, code.value)));
+    return row ? TicketMapper.toDomain(row) : null;
+  }
+
+  /** Depois da compra, só mudam o estado do ingresso e a hora do check-in. */
   async save(ticket: Ticket): Promise<void> {
     const row = TicketMapper.toRow(ticket);
     await currentDatabase(this.db)
       .insert(tickets)
       .values(row)
-      .onConflictDoUpdate({ target: tickets.id, set: { status: row.status } });
+      .onConflictDoUpdate({
+        target: tickets.id,
+        set: { status: row.status, checkedInAt: row.checkedInAt },
+      });
   }
 
   async countOccupied(eventId: EventId): Promise<number> {

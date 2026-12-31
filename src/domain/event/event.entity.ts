@@ -66,6 +66,11 @@ export class Event {
     if (this.isCancelled) throw new EventCancelledError();
   }
 
+  /** Ninguém entra em um evento cancelado. A data do evento não limita o check-in. */
+  ensureAdmitsPeople(): void {
+    if (this.isCancelled) throw new EventCancelledError();
+  }
+
   /**
    * Vale para rascunhos e publicados, e não muda o estado. A lotação não pode
    * ficar abaixo das vagas ocupadas, contadas com o evento bloqueado.

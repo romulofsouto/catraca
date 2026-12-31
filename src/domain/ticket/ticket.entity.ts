@@ -1,5 +1,6 @@
 import { EventId } from "@/src/domain/event/event-id.vo";
 import type { Event } from "@/src/domain/event/event.entity";
+import { TicketAlreadyCheckedInError, TicketNotConfirmedError } from "./errors";
 import { TicketBuyer, type SalesChannel } from "./ticket-buyer.vo";
 import { TicketCode } from "./ticket-code.vo";
 import { TicketId } from "./ticket-id.vo";
@@ -14,6 +15,7 @@ export class Ticket {
     private _status: TicketStatus,
     private readonly _pricePaidCents: number,
     private readonly _purchasedAt: Date,
+    private _checkedInAt: Date | null,
   ) {}
 
   /** Todo ingresso nasce pendente e guarda o preço do evento naquele momento. */
@@ -26,6 +28,7 @@ export class Ticket {
       TicketStatus.pending(),
       event.priceCents,
       new Date(),
+      null,
     );
   }
 
@@ -38,6 +41,7 @@ export class Ticket {
     status: string;
     pricePaidCents: number;
     purchasedAt: Date;
+    checkedInAt: Date | null;
   }): Ticket {
     return new Ticket(
       TicketId.from(props.id),
@@ -47,6 +51,7 @@ export class Ticket {
       TicketStatus.create(props.status),
       props.pricePaidCents,
       props.purchasedAt,
+      props.checkedInAt,
     );
   }
 
@@ -58,6 +63,16 @@ export class Ticket {
     if (!this._status.equals(TicketStatus.pending())) return false;
     this._status = approved ? TicketStatus.confirmed() : TicketStatus.declined();
     return true;
+  }
+
+  /**
+   * Registra a entrada, uma única vez e sem mudar o estado do ingresso. Chame com
+   * o evento bloqueado, depois de `Event.ensureAdmitsPeople`.
+   */
+  checkIn(): void {
+    if (!this._status.equals(TicketStatus.confirmed())) throw new TicketNotConfirmedError();
+    if (this._checkedInAt) throw new TicketAlreadyCheckedInError();
+    this._checkedInAt = new Date();
   }
 
   get id(): string {
@@ -98,6 +113,11 @@ export class Ticket {
 
   get purchasedAt(): Date {
     return this._purchasedAt;
+  }
+
+  /** Hora da entrada, ou `null` enquanto ela não acontece. O cancelamento não a apaga. */
+  get checkedInAt(): Date | null {
+    return this._checkedInAt;
   }
 
   toJSON(): never {

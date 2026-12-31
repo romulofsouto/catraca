@@ -1,4 +1,5 @@
 import type { EventId } from "@/src/domain/event/event-id.vo";
+import type { TicketCode } from "./ticket-code.vo";
 import type { TicketId } from "./ticket-id.vo";
 import type { Ticket } from "./ticket.entity";
 
@@ -8,6 +9,11 @@ import type { Ticket } from "./ticket.entity";
  */
 export interface TicketRepository {
   findById(id: TicketId): Promise<Ticket | null>;
+  /**
+   * Um código de outro evento não é encontrado. Chame depois de bloquear o evento,
+   * em uma consulta separada, para ler o ingresso como a operação anterior o deixou.
+   */
+  findByCode(eventId: EventId, code: TicketCode): Promise<Ticket | null>;
   save(ticket: Ticket): Promise<void>;
   /**
    * Vagas ocupadas: ingressos pendentes e confirmados. Para decidir sobre vagas,

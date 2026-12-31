@@ -134,7 +134,7 @@ test.describe("editar", () => {
     await fillEvent(page, { ...changes, name: `  ${changes.name}  ` });
     await save(page);
 
-    await expect(page.getByRole("status")).toHaveText("Alterações salvas");
+    await expect(page.locator(".aviso")).toHaveText("Alterações salvas");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(changes.name);
     await expectValues(page, changes);
     await expect(page).toHaveURL(event.path);

@@ -8,9 +8,12 @@ import { newEventDetails } from "@/tests/fixtures/events";
 import { newTicketProps } from "@/tests/fixtures/tickets";
 import { CardNumber } from "./card-number.vo";
 import {
+  EmptyTicketCodeError,
   InvalidCardNumberError,
   InvalidTicketBuyerError,
   InvalidTicketStatusError,
+  TicketAlreadyCheckedInError,
+  TicketNotConfirmedError,
 } from "./errors";
 import { TicketBuyer } from "./ticket-buyer.vo";
 import { TicketCode } from "./ticket-code.vo";
@@ -58,6 +61,28 @@ describe("TicketCode", () => {
     const codes = Array.from({ length: 1_000 }, () => TicketCode.generate().value);
     for (const code of codes) expect(code).toMatch(/^[A-Z0-9]{8}$/);
     expect(new Set(codes).size).toBe(1_000);
+  });
+
+  it("codigo digitado ignora espacos e caixa", () => {
+    for (const typed of ["K7Q2M9XA", "k7q2m9xa", "  k7Q2m9Xa ", "\tK7Q2M9XA\n"]) {
+      expect(TicketCode.fromTyped(typed)?.value).toBe("K7Q2M9XA");
+    }
+    for (const empty of ["", "   ", "\t\n"]) {
+      expect(() => TicketCode.fromTyped(empty)).toThrow(EmptyTicketCodeError);
+    }
+    for (const malformed of [
+      "K7Q2M9X",
+      "K7Q2M9XAB",
+      "K7Q2 9XA",
+      "AB-DEF12",
+      "ÁBCDEF12",
+      "K7Q2M9X\0",
+      // Em maiúsculas, estes dois teriam 8 letras de A a Z.
+      "ABCDEFß",
+      "ABCDEFGı",
+    ]) {
+      expect(TicketCode.fromTyped(malformed)).toBeNull();
+    }
   });
 });
 
@@ -128,6 +153,30 @@ describe("Ticket", () => {
       }
     },
   );
+
+  it("so confirmado passa pelo check-in, uma vez", () => {
+    const props = newTicketProps(EventId.generate().value);
+    const ticket = Ticket.restore({ ...props, status: "confirmed" });
+    expect(ticket.checkedInAt).toBeNull();
+    const start = Date.now();
+    ticket.checkIn();
+    const { checkedInAt } = ticket;
+    expect(checkedInAt!.getTime()).toBeGreaterThanOrEqual(start);
+    expect(checkedInAt!.getTime()).toBeLessThanOrEqual(Date.now());
+    expect(ticket.status).toBe("confirmed");
+    expect(() => ticket.checkIn()).toThrow(TicketAlreadyCheckedInError);
+    expect(ticket.checkedInAt).toBe(checkedInAt);
+
+    for (const status of ["pending", "declined", "cancelled", "refunded"]) {
+      const refused = Ticket.restore({ ...props, status });
+      expect(() => refused.checkIn()).toThrow(TicketNotConfirmedError);
+      expect(refused.checkedInAt).toBeNull();
+    }
+    // Estornado depois da entrada: a falta de confirmação vem antes do uso.
+    const refunded = Ticket.restore({ ...props, status: "refunded", checkedInAt });
+    expect(() => refunded.checkIn()).toThrow(TicketNotConfirmedError);
+    expect(refunded.checkedInAt).toBe(checkedInAt);
+  });
 
   it("cancelamento muda so pendente e confirmado", () => {
     expect(STATUS_AFTER_EVENT_CANCELLATION).toEqual({

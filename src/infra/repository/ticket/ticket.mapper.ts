@@ -17,6 +17,7 @@ export class TicketMapper {
       status: ticket.status,
       pricePaidCents: ticket.pricePaidCents,
       purchasedAt: ticket.purchasedAt,
+      checkedInAt: ticket.checkedInAt,
     };
   }
 }
