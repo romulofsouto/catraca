@@ -406,7 +406,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **AMB-05** O produto sobe e vende no modo simulado, sem nenhuma chave de pagamento. _(2026-12-30: clone limpo, sem `.env` nem chave de pagamento, com compras confirmadas, WRK-SETTLEMENT-01 da F03)_
 - [x] **AMB-06** O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o `CLAUDE.md` aponta para ele. _(2026-12-30: comandos, regras e mapa conferidos, `CLAUDE.md` aponta para `AGENTS.md`, CLI-INSTRUCTIONS-01)_
 - [x] **AMB-07** A seed cria dois organizadores e um participante e pode rodar de novo sem erro. _(2026-12-30: seed rodada duas vezes, 2 organizadores e 1 participante no banco, CLI-SEED-01)_
-- [ ] **AMB-08** A máquina só precisa de Docker, Git e Node.js LTS; qualquer outro runtime roda em container.
+- [x] **AMB-08** A máquina só precisa de Docker, Git e Node.js LTS; qualquer outro runtime roda em container. _(2026-12-31: clone limpo com só Docker, Git, Node.js 24 e o shell no `PATH`: subir, seed, derrubar e gates com código 0)_
 
 ### 2. Produto
 
@@ -461,7 +461,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 - [x] **ENT-01** Uma wave de duas ou mais features foi implementada em branches separadas, ao mesmo tempo, e integrada à `main` por PRs mergeados. _(2026-12-30: wave 4, com F04 e F05 em branches próprias, integradas pelos PRs #6 e #5)_
 - [x] **ENT-02** O primeiro commit de cada PR da wave paralela é anterior ao último commit dos outros. _(2026-12-30: primeiros commits às 18:18 (F04) e 18:19 (F05); últimos às 19:55 (F04) e 19:59 (F05), no histórico da `main`)_
-- [ ] **ENT-03** O repositório é público no GitHub, com tudo na `main`.
+- [x] **ENT-03** O repositório é público no GitHub, com tudo na `main`. _(2026-12-31: visibilidade `PUBLIC`, clone sem credencial na `main` (`97f1f7f`) e nenhum commit de outra branch fora dela)_
 - [x] **ENT-04** README, "Como rodar": pré-requisitos e comandos de subir, derrubar e gates. _(2026-12-30: pré-requisitos e comandos no README, os mesmos exercitados na avaliação da F01)_
 - [x] **ENT-05** README, "Endereços": `$WEB` e `$API`. _(2026-12-30: `$WEB` e `$API` no README; produto no ar na `main` respondeu 200 nos dois, com o comando do README)_
 - [x] **ENT-06** README, "Credenciais": organizador A, organizador B, participante da seed e chave de parceiro. _(2026-12-30: contas e chave no README, iguais às da seed verificada em CLI-SEED-01 e CLI-LIFECYCLE-04)_
@@ -472,21 +472,21 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 
 O detalhe de cada passo está em [Fluxo do avaliador](#fluxo-do-avaliador). Se qualquer passo de 1 a 17 falhar, a entrega está incompleta.
 
-- [ ] **FLX-01** Clone limpo e subida com um comando; produto acessível com a seed.
-- [ ] **FLX-02** E1 em rascunho não aparece na vitrine nem na API.
-- [ ] **FLX-03** Evento com data de ontem é rejeitado.
-- [ ] **FLX-04** E1 publicado aparece na vitrine e na API com `availableSeats` 2 e `priceCents` 10000.
-- [ ] **FLX-05** Conta nova compra E1 na vitrine: pendente e, em até 5 segundos, confirmado (C1).
-- [ ] **FLX-06** Compra pela API com cartão 0004: `202` `pending`, e E1 fica com `availableSeats` 0 (T2, C2).
-- [ ] **FLX-07** Antes de 30 segundos: API responde `409` `sold_out` e a vitrine exibe `Ingressos esgotados`.
-- [ ] **FLX-08** Após 45 segundos: T2 `declined`, `availableSeats` 1; T3 confirma em até 5 segundos.
-- [ ] **FLX-09** Lotação 1 rejeitada; preço R$ 150,00 e lotação 3 aceitos; painel com Confirmados 3, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 350,00 e Estornados 0.
-- [ ] **FLX-10** Check-in de C1, C1 de novo, C2 e `ZZZZZZZZ` com as quatro mensagens exatas; painel com Check-ins 1.
-- [ ] **FLX-11** Organizador B, participante e visitante não veem dados de E1; C3 (de E2) no check-in de E1 resulta em `Ingresso inválido para este evento`.
-- [ ] **FLX-12** E3 com T5 (0003) pendente e T6 (0001) confirmado é cancelado antes de 30 segundos.
-- [ ] **FLX-13** E3 fora da vitrine e da API, compra responde `404`; em até 10 segundos T6 `refunded` e T5 `cancelled`; edição bloqueada.
-- [ ] **FLX-14** Após 45 segundos: T5 continua `cancelled`; C6 resulta em `Evento cancelado`; painel com Receita R$ 0,00, Estornados 1 e o resto 0.
-- [ ] **FLX-15** Rajada de 30 compras em E4 e em E5: 5 `202` e 25 `409` em cada; painel com Confirmados 5 e Vagas disponíveis 0 em até 10 segundos.
-- [ ] **FLX-16** Erros da API: `401` nas três rotas (sem chave e com chave errada), `422` com cartão `123` e `404` com `ticket_not_found`.
-- [ ] **FLX-17** Gates passam; derrubar limpa portas e containers; subir de novo funciona e as credenciais da seed continuam valendo.
-- [ ] **FLX-18** Artefatos, relatórios, arquivo de estado e PRs conferidos pelo mapa do README.
+- [x] **FLX-01** Clone limpo e subida com um comando; produto acessível com a seed. _(2026-12-31: clone de `97f1f7f`, `npm run up` com código 0, sem `.env` nem `npm install`; porta 3000 com 200 e contas da seed entram)_
+- [x] **FLX-02** E1 em rascunho não aparece na vitrine nem na API. _(2026-12-31: rascunho ausente da vitrine deslogada e da listagem da API)_
+- [x] **FLX-03** Evento com data de ontem é rejeitado. _(2026-12-31: data de ontem recusada com `A data de início precisa estar no futuro`, e o evento não aparece na lista)_
+- [x] **FLX-04** E1 publicado aparece na vitrine e na API com `availableSeats` 2 e `priceCents` 10000. _(2026-12-31: na vitrine e na API, com `availableSeats` 2 e `priceCents` 10000)_
+- [x] **FLX-05** Conta nova compra E1 na vitrine: pendente e, em até 5 segundos, confirmado (C1). _(2026-12-31: pendente em "Meus ingressos" e confirmado em 3,6 s, com evento e código)_
+- [x] **FLX-06** Compra pela API com cartão 0004: `202` `pending`, e E1 fica com `availableSeats` 0 (T2, C2). _(2026-12-31: `202` com `pending`, e `availableSeats` 0)_
+- [x] **FLX-07** Antes de 30 segundos: API responde `409` `sold_out` e a vitrine exibe `Ingressos esgotados`. _(2026-12-31: 0,2 s após o passo 6: `409` com `sold_out`, e `Ingressos esgotados` na vitrine e na página do evento)_
+- [x] **FLX-08** Após 45 segundos: T2 `declined`, `availableSeats` 1; T3 confirma em até 5 segundos. _(2026-12-31: T2 `declined` e `availableSeats` 1 após 45 s; T3 `confirmed` em 3,1 s)_
+- [x] **FLX-09** Lotação 1 rejeitada; preço R$ 150,00 e lotação 3 aceitos; painel com Confirmados 3, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 350,00 e Estornados 0. _(2026-12-31: lotação 1 recusada, lotação 3 e R$ 150,00 aceitos; painel com 3, 0, 0, 0, `R$ 350,00` e 0)_
+- [x] **FLX-10** Check-in de C1, C1 de novo, C2 e `ZZZZZZZZ` com as quatro mensagens exatas; painel com Check-ins 1. _(2026-12-31: as quatro mensagens exatas, e painel com Check-ins 1)_
+- [x] **FLX-11** Organizador B, participante e visitante não veem dados de E1; C3 (de E2) no check-in de E1 resulta em `Ingresso inválido para este evento`. _(2026-12-31: organizador B recebe 404, participante 403 e visitante vai ao login, sem dados de E1; C3 inválido em E1)_
+- [x] **FLX-12** E3 com T5 (0003) pendente e T6 (0001) confirmado é cancelado antes de 30 segundos. _(2026-12-31: T6 `confirmed` e T5 `pending`; E3 cancelado 3,6 s após a compra de T5)_
+- [x] **FLX-13** E3 fora da vitrine e da API, compra responde `404`; em até 10 segundos T6 `refunded` e T5 `cancelled`; edição bloqueada. _(2026-12-31: E3 fora da vitrine e da API, compra com `404` e `event_not_available`; T6 `refunded` e T5 `cancelled` na primeira consulta; página sem edição)_
+- [x] **FLX-14** Após 45 segundos: T5 continua `cancelled`; C6 resulta em `Evento cancelado`; painel com Receita R$ 0,00, Estornados 1 e o resto 0. _(2026-12-31: após 45 s, T5 `cancelled`; C6 resulta em `Evento cancelado`; painel com Receita `R$ 0,00`, Estornados 1 e o resto 0)_
+- [x] **FLX-15** Rajada de 30 compras em E4 e em E5: 5 `202` e 25 `409` em cada; painel com Confirmados 5 e Vagas disponíveis 0 em até 10 segundos. _(2026-12-31: 5 `202` e 25 `409` em E4, E5 e mais 3 eventos novos; painel com Confirmados 5 e Vagas disponíveis 0 em até 3,6 s)_
+- [x] **FLX-16** Erros da API: `401` nas três rotas (sem chave e com chave errada), `422` com cartão `123` e `404` com `ticket_not_found`. _(2026-12-31: `401` nas três rotas, sem chave e com chave errada; `422` com cartão `123`; `404` com `ticket_not_found`)_
+- [x] **FLX-17** Gates passam; derrubar limpa portas e containers; subir de novo funciona e as credenciais da seed continuam valendo. _(2026-12-31: gates com 252 testes de unidade, 150 de integração e 116 de navegador; após derrubar, porta 3000 recusa conexão e nenhum container do projeto; nova subida com código 0 e as três contas entram)_
+- [x] **FLX-18** Artefatos, relatórios, arquivo de estado e PRs conferidos pelo mapa do README. _(2026-12-31: script e `gh`: 8 features com os três documentos e `done`, 11 relatórios em um único commit cada, caminhos existentes, PRs #5 e #6 mergeados e simultâneos)_

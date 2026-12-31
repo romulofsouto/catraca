@@ -2,7 +2,7 @@
 
 Venda de ingressos para eventos pequenos: shows em bar, workshops e meetups. O organizador cria e publica eventos, o participante compra na vitrine e parceiros vendem os mesmos ingressos por uma API.
 
-O produto está em construção. O andamento de cada feature está em [prd_progress.json](prd_progress.json).
+As 8 features do PRD estão concluídas. O estado de cada uma está em [prd_progress.json](prd_progress.json).
 
 ## Como rodar
 
