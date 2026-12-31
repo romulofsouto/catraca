@@ -15,7 +15,7 @@ import {
 import { TicketBuyer } from "./ticket-buyer.vo";
 import { TicketCode } from "./ticket-code.vo";
 import { TicketId } from "./ticket-id.vo";
-import { TicketStatus } from "./ticket-status.vo";
+import { STATUS_AFTER_EVENT_CANCELLATION, TicketStatus } from "./ticket-status.vo";
 import { Ticket } from "./ticket.entity";
 
 const NUMBER = "4000123456780001";
@@ -128,6 +128,13 @@ describe("Ticket", () => {
       }
     },
   );
+
+  it("cancelamento muda so pendente e confirmado", () => {
+    expect(STATUS_AFTER_EVENT_CANCELLATION).toEqual({
+      pending: "cancelled",
+      confirmed: "refunded",
+    });
+  });
 
   it("estado desconhecido e recusado, e identificador mal formado vale como inexistente", () => {
     expect(() => TicketStatus.create("deleted")).toThrow(InvalidTicketStatusError);

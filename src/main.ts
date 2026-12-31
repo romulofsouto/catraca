@@ -15,6 +15,7 @@ import { SessionDrizzleRepository } from "@/src/infra/repository/session/session
 import { TicketDrizzleRepository } from "@/src/infra/repository/ticket/ticket.drizzle-repository";
 import { AuthenticateAccountUseCase } from "@/src/usecase/account/authenticate-account.usecase";
 import { RegisterAccountUseCase } from "@/src/usecase/account/register-account.usecase";
+import { CancelEventUseCase } from "@/src/usecase/event/cancel-event.usecase";
 import { CreateEventUseCase } from "@/src/usecase/event/create-event.usecase";
 import { EditEventUseCase } from "@/src/usecase/event/edit-event.usecase";
 import { GetEventOnSaleUseCase } from "@/src/usecase/event/get-event-on-sale.usecase";
@@ -69,6 +70,7 @@ function build() {
     createEvent: new CreateEventUseCase(events),
     editEvent: new EditEventUseCase(unitOfWork, events, tickets),
     publishEvent: new PublishEventUseCase(unitOfWork, events),
+    cancelEvent: new CancelEventUseCase(unitOfWork, events, tickets),
     listOwnedEvents: new ListOwnedEventsUseCase(eventQueries),
     getManagedEvent: new GetManagedEventUseCase(eventQueries),
     listEventsOnSale: new ListEventsOnSaleUseCase(eventQueries),

@@ -1,4 +1,5 @@
 import { expect, type Browser, type Page } from "@playwright/test";
+import { Client } from "pg";
 import { SEED_PASSWORD } from "../fixtures/accounts";
 import { newEventForm, type EventForm } from "../fixtures/events";
 
@@ -55,6 +56,37 @@ export async function publishEvent(page: Page) {
   await page.getByRole("button", { name: "Publicar" }).click();
   await page.getByText("Evento publicado").waitFor();
 }
+
+/** Cancela pela página de gestão aberta e confirma no diálogo. */
+export async function cancelEvent(page: Page) {
+  await page.getByRole("button", { name: "Cancelar evento" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar evento" }).click();
+  await page.locator(".aviso", { hasText: "Evento cancelado" }).waitFor();
+}
+
+/** Só para o que nenhuma tela ou rota mostra ou faz. */
+export async function query<Row>(statement: string, values: unknown[]): Promise<Row[]> {
+  const client = new Client({ connectionString: process.env.E2E_DATABASE_URL });
+  await client.connect();
+  try {
+    return (await client.query(statement, values)).rows as Row[];
+  } finally {
+    await client.end();
+  }
+}
+
+export type TicketRow = {
+  id: string;
+  code: string;
+  channel: string;
+  account_id: string | null;
+  buyer_email: string | null;
+  status: string;
+  price_paid_cents: number;
+};
+/** Ingressos do evento, do mais antigo para o mais novo. */
+export const ticketsOf = (eventId: string) =>
+  query<TicketRow>("select * from tickets where event_id = $1 order by purchased_at", [eventId]);
 
 /** Cookie de uma sessão aberta em outro navegador. */
 export async function sessionOf(browser: Browser, account: { name: string; email: string }) {

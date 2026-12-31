@@ -9,10 +9,13 @@ import { EventStart } from "./event-start.vo";
 import { EventStatus } from "./event-status.vo";
 import { Event } from "./event.entity";
 import {
+  EventAlreadyCancelledError,
+  EventCancelledError,
   EventCapacityBelowOccupiedError,
   EventCapacityTooLargeError,
   EventLocationTooLongError,
   EventNameTooLongError,
+  EventNotPublishedError,
   EventPriceTooLargeError,
   EventStartNotInFutureError,
   InvalidEventCapacityError,
@@ -116,10 +119,28 @@ describe("Event", () => {
     expect(past.status).toBe("published");
   });
 
-  it("publicar nao traz de volta um evento cancelado", () => {
+  it("so evento publicado e cancelado", () => {
+    // O início já passou, e mesmo assim o cancelamento vale.
+    const published = restore("published");
+    published.cancel();
+    expect(published.status).toBe("cancelled");
+    expect(() => published.cancel()).toThrow(EventAlreadyCancelledError);
+    expect(published.status).toBe("cancelled");
+
+    const draft = restore("draft");
+    expect(() => draft.cancel()).toThrow(EventNotPublishedError);
+    expect(draft.status).toBe("draft");
+  });
+
+  it("evento cancelado nao e editado nem publicado", () => {
     const event = restore("cancelled");
-    event.publish();
-    expect(event.status).toBe("cancelled");
+    expect(() => event.ensureCanChange()).toThrow(EventCancelledError);
+    expect(() => event.edit(details("Outro nome"), 0)).toThrow(EventCancelledError);
+    expect(() => event.publish()).toThrow(EventCancelledError);
+    expect(event).toMatchObject({ name: "Noite de Choro", status: "cancelled" });
+    for (const status of ["draft", "published"]) {
+      expect(() => restore(status).ensureCanChange()).not.toThrow();
+    }
   });
 
   it("editar troca os dados e mantem estado, dono e identificador", () => {

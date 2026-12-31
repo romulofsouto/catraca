@@ -10,22 +10,44 @@ type Props = {
   /** Presente só na edição. */
   eventId?: string;
   titulo?: string;
+  /** Um evento cancelado não tem formulário, só a mensagem de uma edição recusada. */
+  cancelado?: boolean;
   /** Botão de envio. */
   children: ReactNode;
 };
 
-/** Campos do evento, comuns à criação e à edição. */
-export function FormularioEvento({ action, values: initial, eventId, titulo, children }: Props) {
-  const [{ values, fieldErrors, saved }, formAction] = useActionState(action, {
+/**
+ * Campos do evento, comuns à criação e à edição. Na edição, renderize em todos
+ * os estados do evento: a mensagem aparece depois que o formulário sai.
+ */
+export function FormularioEvento({
+  action,
+  values: initial,
+  eventId,
+  titulo,
+  cancelado = false,
+  children,
+}: Props) {
+  const [{ values, fieldErrors, saved, refusal }, formAction] = useActionState(action, {
     values: initial,
     fieldErrors: {},
     saved: false,
+    refusal: null,
   });
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
   }, [fieldErrors]);
+
+  if (refusal) {
+    return (
+      <div className="aviso nao" role="alert">
+        {refusal}
+      </div>
+    );
+  }
+  if (cancelado) return null;
 
   return (
     <form ref={form} action={formAction} className="cartao" noValidate>

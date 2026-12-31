@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { editEvent } from "@/app/_actions/event-actions";
 import { BotaoEnvio } from "@/app/_components/botao-envio";
+import { CancelarEvento } from "@/app/_components/cancelar-evento";
 import { FormularioEvento } from "@/app/_components/formulario-evento";
 import { PublicarEvento } from "@/app/_components/publicar-evento";
 import { SeloEvento } from "@/app/_components/selo-evento";
@@ -28,6 +29,8 @@ export default async function GerenciarEventoPage({
   const { eventoId } = await params;
   const { id: actorId } = await requireOrganizer(`/organizador/eventos/${eventoId}`);
   const event = await getEvent(actorId, eventoId);
+  // Os três componentes ficam montados em qualquer estado: a página se renova depois de cada
+  // ação, e desmontá-los apagaria a mensagem que a pessoa precisa ler.
   return (
     <main className="pagina">
       <div className="cab">
@@ -35,7 +38,10 @@ export default async function GerenciarEventoPage({
           <h1 className="titulo-1">{event.name}</h1>
           <SeloEvento status={event.status} />
         </div>
-        <PublicarEvento eventId={event.id} rascunho={event.status === "draft"} />
+        <div className="cab">
+          <PublicarEvento eventId={event.id} status={event.status} />
+          <CancelarEvento eventId={event.id} publicado={event.status === "published"} />
+        </div>
       </div>
       <div className="grade lado">
         <FormularioEvento
@@ -43,6 +49,7 @@ export default async function GerenciarEventoPage({
           values={toEventFormValues(event)}
           eventId={event.id}
           titulo="Dados do evento"
+          cancelado={event.status === "cancelled"}
         >
           <BotaoEnvio className="btn sec" enviando="Salvando…">
             Salvar alterações

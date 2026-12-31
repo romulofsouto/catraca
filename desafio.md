@@ -419,8 +419,8 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **PRO-07** Em duas rodadas, cada uma em evento novo com lotação 5, 30 compras simultâneas resultam em exatamente 5 respostas `202` e 25 `409` (R07). _(2026-12-30: 2 rodadas de 30 compras pela API, cada uma com 5 `202` e 25 `409`, API-CAPACITY-01 da F05)_
 - [ ] **PRO-08** A receita usa o preço vigente em cada compra (R03, R12).
 - [ ] **PRO-09** O check-in exibe a mensagem exata de cada situação, na ordem da lista (R10).
-- [ ] **PRO-10** O evento cancelado sai da vitrine e da API, recusa compras pela API (`404` com `event_not_available`) e não pode ser editado (R11).
-- [ ] **PRO-11** Após o cancelamento, confirmados ficam estornados e pendentes ficam cancelados em até 10 segundos, e continuam assim depois que o gateway responde (R11).
+- [x] **PRO-10** O evento cancelado sai da vitrine e da API, recusa compras pela API (`404` com `event_not_available`) e não pode ser editado (R11). _(2026-12-30: evento cancelado fora da vitrine e da lista da API, compra pela API com `404` e `event_not_available`, edição recusada; E2E-CANCELLATION-02, API-SALES-03, API-SALES-04 e API-STATE-03 da F06)_
+- [x] **PRO-11** Após o cancelamento, confirmados ficam estornados e pendentes ficam cancelados em até 10 segundos, e continuam assim depois que o gateway responde (R11). _(2026-12-30: confirmados estornados e pendentes cancelados dentro de 10 segundos, WRK-STATUS-01; cartões 0003 e 0004 ainda cancelados 45 segundos após a compra, WRK-LATE-01 da F06)_
 - [ ] **PRO-12** Cada número do painel bate com o estado dos ingressos (R12).
 - [x] **PRO-13** Um organizador não vê dados de evento de outro, nem pela lista nem pelo endereço direto; participante e visitante não acessam a área de organizador (R13). _(2026-12-30: organizador B recebe 404 sem dados e não vê o evento na lista, participante recebe 403 e visitante vai ao login, API-ISOLATION-01 a 07 e API-ACCESS-01 a 05)_
 - [x] **PRO-14** Nome, local, lotação (inteiro, mínimo 1) e preço (maior que zero) são validados (R01). _(2026-12-30: campos vazios, lotação 0 e 1,5 e preço 0 e negativo recusados, sem gravar, UI-CREATE-03, UI-CREATE-04 e UI-EDIT-04)_
@@ -428,7 +428,7 @@ Regras de entrega: um projeto por repositório; os PRs da wave paralela continua
 - [x] **PRO-16** O participante cria conta com nome, e-mail e senha, entra e sai. _(2026-12-30: cadastro, saída e nova entrada pelo navegador, UI-SIGNUP-01 e E2E-ACCOUNT-01)_
 - [x] **PRO-17** O gateway simulado, no modo padrão, segue a tabela: 0001, 0002 e outros finais em 2 a 5 segundos; 0003 e 0004 em 30 a 40 segundos. _(2026-12-30: 0001, 0002 e 9999 respondidos entre 3,38 e 3,49 s; 0003 e 0004 em 33,12 s, WRK-SETTLEMENT-01 a 05)_
 - [x] **PRO-18** Cartão sem 16 dígitos é rejeitado antes de criar o ingresso, na vitrine e na API. _(2026-12-30: recusado sem criar ingresso na vitrine, UI-PURCHASE-04 da F03, e na API, API-PURCHASE-03 da F05)_
-- [ ] **PRO-19** Evento cancelado não pode ser republicado (R11).
+- [x] **PRO-19** Evento cancelado não pode ser republicado (R11). _(2026-12-30: publicação recusada por requisição direta e por página antiga, API-STATE-05 e UI-OUTDATED-02 da F06)_
 
 ### 3. API de parceiros
 
